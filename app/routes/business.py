@@ -11,6 +11,7 @@ from flask import (
     session,
     jsonify,
     current_app,
+    abort,
 )
 from flask_login import login_required, current_user
 
@@ -668,7 +669,6 @@ def payment_status(order_id):
     )
 
 
-
 @business_bp.post("/payment/callback")
 def mpesa_callback():
     payload = request.get_json(silent=True) or {}
@@ -822,7 +822,6 @@ def mpesa_callback():
     )
 
 
-
 @business_bp.route("/orders")
 @login_required
 def orders():
@@ -861,4 +860,3 @@ def order_confirmation(order_id):
         "business/order_confirmation.html",
         order=order,
     )
-

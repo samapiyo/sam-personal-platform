@@ -41,7 +41,6 @@ class Config:
         ""
     )
 
-
     # =========================================
     # ADMIN
     # =========================================
@@ -61,12 +60,9 @@ class Config:
         ""
     )
 
-
     # =========================================
     # EMAIL / PASSWORD RESET
     # =========================================
-
-   
 
     # =========================================
     # M-PESA
@@ -102,21 +98,26 @@ class Config:
         "sandbox"
     ).lower()
 
-    MPESA_TRANSACTION_TYPE = os.getenv(
-        "MPESA_TRANSACTION_TYPE",
-        "CustomerPayBillOnline"
+    MPESA_TILL_NUMBER = os.getenv(
+        "MPESA_TILL_NUMBER",
+        ""
     )
 
 
-    # =========================================
-    # SESSION SECURITY
-    # =========================================
+MPESA_TRANSACTION_TYPE = os.getenv(
+    "MPESA_TRANSACTION_TYPE",
+    "CustomerBuyGoodsOnline"
+)
 
-    SESSION_COOKIE_HTTPONLY = True
+# =========================================
+# SESSION SECURITY
+# =========================================
 
-    SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_HTTPONLY = True
 
-    SESSION_COOKIE_SECURE = os.getenv(
-        "SESSION_COOKIE_SECURE",
-        "0"
-    ) == "1"
+SESSION_COOKIE_SAMESITE = "Lax"
+
+SESSION_COOKIE_SECURE = os.getenv(
+    "SESSION_COOKIE_SECURE",
+    "0"
+) == "1"

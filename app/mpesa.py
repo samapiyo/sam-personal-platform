@@ -1,5 +1,6 @@
 import base64
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from decimal import Decimal
 
 import requests
@@ -45,7 +46,9 @@ def get_access_token():
 
 
 def _timestamp():
-    return datetime.now().strftime("%Y%m%d%H%M%S")
+    return datetime.now(
+        ZoneInfo("Africa/Nairobi")
+    ).strftime("%Y%m%d%H%M%S")
 
 
 def stk_password(timestamp):
@@ -92,23 +95,43 @@ def normalize_phone(phone):
 
 
 def initiate_stk_push(order_id, amount, phone, callback_url):
+
     token = get_access_token()
     timestamp = _timestamp()
 
-    shortcode = current_app.config.get("MPESA_SHORTCODE", "")
+    shortcode = current_app.config.get(
+        "MPESA_SHORTCODE", ""
+    )
+
+    till_number = current_app.config.get(
+        "MPESA_TILL_NUMBER", ""
+    )
+
+    transaction_type = current_app.config.get(
+        "MPESA_TRANSACTION_TYPE",
+        "CustomerBuyGoodsOnline"
+    )
+
     normalized_phone = normalize_phone(phone)
+
+    if not shortcode or not till_number:
+        raise RuntimeError(
+            "M-Pesa Business Shortcode and Till Number are required."
+        )
+
+    if transaction_type != "CustomerBuyGoodsOnline":
+        raise RuntimeError(
+            "Incorrect transaction type for Buy Goods."
+        )
 
     payload = {
         "BusinessShortCode": shortcode,
         "Password": stk_password(timestamp),
         "Timestamp": timestamp,
-        "TransactionType": current_app.config.get(
-            "MPESA_TRANSACTION_TYPE",
-            "CustomerPayBillOnline",
-        ),
+        "TransactionType": transaction_type,
         "Amount": int(Decimal(str(amount))),
         "PartyA": normalized_phone,
-        "PartyB": shortcode,
+        "PartyB": till_number,
         "PhoneNumber": normalized_phone,
         "CallBackURL": callback_url,
         "AccountReference": f"ORDER{order_id}",
@@ -126,7 +149,6 @@ def initiate_stk_push(order_id, amount, phone, callback_url):
         timeout=30,
     )
 
-   
     if not response.ok:
         raise RuntimeError(
             f"M-Pesa API returned HTTP {response.status_code}: "
