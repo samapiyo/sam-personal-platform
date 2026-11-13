@@ -1,8 +1,13 @@
+import mimetypes
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 import os
 import uuid
+
 
 from flask import (
     Blueprint,
@@ -72,10 +77,7 @@ def allowed_image(filename):
 
 
 def save_product_image(image):
-    """
-    Save an uploaded product image inside:
-    app/static/uploads/products/
-    """
+    """Upload product images to Supabase Storage."""
 
     if not image or not image.filename:
         return ""
@@ -83,44 +85,54 @@ def save_product_image(image):
     if not allowed_image(image.filename):
         return None
 
-    filename = secure_filename(image.filename)
+    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
 
-    # Add a unique prefix so two products can use files
-    # with the same original filename.
-    extension = filename.rsplit(".", 1)[1].lower()
+    if not supabase_url or not supabase_key:
+        print("Supabase Storage configuration is missing.")
+        return False
 
-    unique_filename = (
-        f"{uuid.uuid4().hex}.{extension}"
+    extension = secure_filename(image.filename).rsplit(".", 1)[1].lower()
+    unique_filename = f"{uuid.uuid4().hex}.{extension}"
+
+    bucket = "product-images"
+    encoded_filename = quote(unique_filename, safe="")
+
+    upload_url = (
+        f"{supabase_url}/storage/v1/object/"
+        f"{bucket}/{encoded_filename}"
     )
 
-    upload_folder = os.path.join(
-        current_app.root_path,
-        "static",
-        "uploads",
-        "products",
-    )
-
-    os.makedirs(
-        upload_folder,
-        exist_ok=True,
-    )
-
-    image.save(
-        os.path.join(
-            upload_folder,
-            unique_filename,
+    try:
+        upload_request = Request(
+            upload_url,
+            data=image.read(),
+            headers={
+                "Authorization": f"Bearer {supabase_key}",
+                "apikey": supabase_key,
+                "Content-Type": image.mimetype or mimetypes.guess_type(image.filename)[0] or "application/octet-stream",
+                "x-upsert": "false",
+            },
+            method="POST",
         )
-    )
 
-    return url_for(
-        "static",
-        filename=f"uploads/products/{unique_filename}",
-    )
+        with urlopen(upload_request, timeout=30) as response:
+            if response.status not in (200, 201):
+                return False
 
+        return (
+            f"{supabase_url}/storage/v1/object/public/"
+            f"{bucket}/{encoded_filename}"
+        )
+
+    except (HTTPError, URLError, TimeoutError, OSError) as error:
+        print(f"Supabase image upload failed: {error}")
+        return False
 
 # =========================================
 # DASHBOARD
 # =========================================
+
 
 @admin_bp.route("/")
 @admin_required
@@ -587,6 +599,16 @@ def products():
                     url_for("admin.products")
                 )
 
+            if image_url is False:
+                flash(
+                    "Image upload failed. Please try again.",
+                    "error",
+                )
+
+                return redirect(
+                    url_for("admin.products")
+                )
+
         # ---------------------------------
         # PRICE AND STOCK
         # ---------------------------------
@@ -682,6 +704,7 @@ def products():
         "admin/products.html",
         products=products,
     )
+
 
 @admin_bp.route(
     "/products/<int:product_id>/edit",
@@ -810,6 +833,7 @@ def toggle_product(product_id):
     return redirect(
         url_for("admin.products")
     )
+
 
 @admin_bp.route(
     "/products/<int:product_id>/delete",
@@ -966,6 +990,7 @@ def support_ticket(ticket_id):
         replies=replies,
     )
 
+
 @admin_bp.route(
     "/support/<int:ticket_id>/reply",
     methods=["POST"],
@@ -1097,8 +1122,6 @@ def support_status(ticket_id):
             ticket_id=ticket.id,
         )
     )
-
-
 
 
 # =========================================
