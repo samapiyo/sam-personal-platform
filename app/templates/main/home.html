@@ -1,147 +1,547 @@
 {% extends "base.html" %}
 
-{% block title %}SAMTECH SOLUTIONS{% endblock %}
+{% block title %}SAMTECH SOLUTIONS | Technology, Digital Services & Opportunities{% endblock %}
 
 {% block content %}
 
-<section class="home-intro">
-    <div class="container">
+<!-- =====================================      HERO SECTION ===================================== -->
 
-        <p class="home-eyebrow">SAMTECH SOLUTIONS</p>
+<section class="hero">
+<div class="hero-content">
 
-        <h1>
-            Technology, ideas<br>
-            and opportunities.
-        </h1>
+    <p class="eyebrow">WELCOME TO SAMTECH SOLUTIONS</p>
 
-        <p class="home-description">
-            Explore projects, learn through practical content,
-            discover opportunities and find digital solutions.
+    <h1>
+        Connecting Ideas,
+        <strong>Technology & Opportunities.</strong>
+    </h1>
+
+    <p>
+        Welcome to SAMTECH SOLUTIONS, a digital platform created
+        to connect individuals, businesses and technology
+        enthusiasts with practical digital solutions and
+        meaningful opportunities. Whether you want to develop
+        your skills, explore innovative projects, discover
+        employment opportunities or access business services,
+        our platform brings these resources together in one place.
+    </p>
+
+    <div class="hero-actions">
+        <a href="{{ url_for('opportunities.index') }}" class="btn">
+            Explore Opportunities
+        </a>
+
+        <a href="{{ url_for('business.index') }}" class="btn btn-secondary">
+            Explore Our Business
+        </a>
+    </div>
+
+</div>
+
+
+</section>
+
+<!-- =====================================
+&#x20;    PLATFORM INTRODUCTION
+===================================== -->
+
+<section class="home-platform">
+&#x20;
+<div class="container">
+    <div class="platform-heading">
+        <div>
+            <p class="section-label">DISCOVER SAMTECH SOLUTIONS</p>
+
+            <h2>
+                Your Gateway to Technology,
+                Knowledge and Digital Opportunities.
+            </h2>
+        </div>
+
+        <p>
+            We bring together different areas of the digital
+            world to make it easier for visitors to learn,
+            discover opportunities, explore creative projects
+            and access products and services. Our goal is to
+            provide a useful and accessible digital environment
+            where ideas can develop into practical possibilities.
+        </p>
+    </div>
+
+
+    <div class="platform-grid">
+
+        <!-- KNOWLEDGE -->
+
+        <a href="{{ url_for('blog.index') }}" class="platform-card">
+
+            <div class="card-top">
+                <span> KNOWLEDGE</span>
+                <span class="card-arrow">
+                </span>
+            </div>
+
+            <div class="card-content">
+
+                <p>LEARN, EXPLORE & GROW</p>
+
+                <h3>Knowledge & Learning</h3>
+
+                <span>
+                    Access informative articles, technology
+                    tutorials, programming guides and educational
+                    resources designed to support continuous
+                    learning. Explore topics covering artificial
+                    intelligence, software development, digital
+                    innovation, online work and other areas of
+                    technology. Whether you are a beginner or
+                    looking to expand your existing knowledge,
+                    our blog provides useful information and
+                    practical insights to support your learning journey.
+                </span>
+
+            </div>
+
+            <div class="card-link">
+                Explore Our Blog
+            </div>
+
+        </a>
+
+
+        <!-- PORTFOLIO -->
+
+        <a href="{{ url_for('main.portfolio') }}" class="platform-card">
+
+            <div class="card-top">
+                <span> CREATION
+                </span>
+                <span class="card-arrow"></span>
+            </div>
+
+            <div class="card-content">
+
+                <p>INNOVATION, DESIGN & DEVELOPMENT</p>
+
+                <h3>Portfolio & Projects</h3>
+
+                <span>
+                    Discover creative technology projects,
+                    website designs, software applications and
+                    digital solutions developed through practical
+                    innovation. Our portfolio highlights ideas,
+                    technical capabilities and project development
+                    work, demonstrating how technology can be
+                    applied to solve problems, improve processes
+                    and create useful digital experiences.
+                </span>
+
+            </div>
+
+            <div class="card-link">
+                Explore Our Portfolio
+            </div>
+
+        </a>
+
+
+        <!-- OPPORTUNITIES -->
+
+        <a href="{{ url_for('opportunities.index') }}" class="platform-card">
+
+            <div class="card-top">
+                <span> OPPORTUNITIES</span>
+                <span class="card-arrow"></span>
+            </div>
+
+            <div class="card-content">
+
+                <p>DISCOVER YOUR NEXT OPPORTUNITY</p>
+
+                <h3>Jobs & Opportunities</h3>
+
+                <span>
+                    Explore employment opportunities, remote
+                    working positions, internships, scholarships,
+                    freelance projects and other career development
+                    opportunities. We aim to help students,
+                    graduates, professionals and independent
+                    workers discover useful opportunities that
+                    can support their education, professional
+                    development and financial independence.
+                    Always review the eligibility requirements
+                    and application details before applying.
+                </span>
+
+            </div>
+
+            <div class="card-link">
+                Discover Opportunities
+            </div>
+
+        </a>
+
+
+        <!-- BUSINESS -->
+
+        <a href="{{ url_for('business.index') }}" class="platform-card">
+
+            <div class="card-top">
+                <span> BUSINESS</span>
+                <span class="card-arrow"></span>
+            </div>
+
+            <div class="card-content">
+
+                <p>PRODUCTS, SERVICES & DIGITAL COMMERCE</p>
+
+                <h3>Business Solutions</h3>
+
+                <span>
+                    Explore products, digital services and
+                    business solutions available through
+                    SAMTECH SOLUTIONS. Our business section
+                    provides a convenient way to discover
+                    available products, review product information
+                    and access the purchasing process. We aim
+                    to create a reliable online shopping experience
+                    supported by accessible customer assistance
+                    and convenient payment options.
+                </span>
+
+            </div>
+
+            <div class="card-link">
+                Explore Our Business
+            </div>
+
+        </a>
+
+    </div>
+
+</div>
+
+</section>
+
+<!-- =====================================
+&#x20;    WHY SAMTECH SOLUTIONS
+===================================== -->
+
+<section class="home-benefits">
+
+<div class="home-benefits-container">
+
+    <div class="home-benefits-heading">
+
+        <p class="section-label">WHY SAMTECH SOLUTIONS</p>
+
+        <h2>
+            More Than a Website.
+            A Platform for Growth.
+        </h2>
+
+        <p>
+            Our aim is to make technology, knowledge, digital
+            services and opportunities easier to access.
+            We bring different digital resources together
+            to help individuals explore new ideas, improve
+            their capabilities and connect with possibilities
+            that support personal and professional growth.
         </p>
 
+    </div>
+
+
+    <div class="benefits-grid">
+
+        <div class="benefit-card">
+
+            <span class="benefit-number">01</span>
+
+            <h3>Discover New Possibilities</h3>
+
+            <p>
+                Explore a growing collection of digital
+                opportunities, useful resources, educational
+                information and innovative ideas. Our platform
+                helps visitors discover options they may not
+                have encountered before, including remote
+                employment, internships, scholarships and
+                other opportunities for personal development.
+            </p>
+
+        </div>
+
+
+        <div class="benefit-card">
+
+            <span class="benefit-number">02</span>
+
+            <h3>Learn and Develop Skills</h3>
+
+            <p>
+                Knowledge and continuous learning are essential
+                in an increasingly digital world. Through
+                educational articles, technology content and
+                practical learning resources, we encourage
+                visitors to develop relevant skills, understand
+                emerging technologies and build the confidence
+                to pursue their academic and professional goals.
+            </p>
+
+        </div>
+
+
+        <div class="benefit-card">
+
+            <span class="benefit-number">03</span>
+
+            <h3>Connect with Digital Services</h3>
+
+            <p>
+                Access business products, digital services,
+                technology projects and customer support
+                through one platform. We aim to make it
+                easier for visitors to interact with our
+                services, explore available solutions and
+                find the information they need when making
+                decisions.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+<!-- =====================================
+&#x20;    OUR COMMITMENT
+===================================== -->
+
+<section class="home-benefits">
+
+<div class="home-benefits-container">
+
+    <div class="home-benefits-heading">
+
+        <p class="section-label">OUR COMMITMENT</p>
+
+        <h2>
+            Building a Digital Experience
+            That Continues to Improve.
+        </h2>
+
+        <p>
+            SAMTECH SOLUTIONS is continuously evolving as we
+            explore new ideas, improve our digital services
+            and introduce useful features. We are committed
+            to developing a platform that is accessible,
+            informative, user-friendly and responsive to
+            the changing needs of the digital community.
+        </p>
+
+    </div>
+
+    <div class="benefits-grid">
+
+        <div class="benefit-card">
+            <span class="benefit-number">01</span>
+
+            <h3>Innovation</h3>
+
+            <p>
+                We embrace technology and creative thinking
+                to explore better ways of delivering digital
+                services, presenting information and solving
+                everyday challenges.
+            </p>
+        </div>
+
+        <div class="benefit-card">
+            <span class="benefit-number">02</span>
+
+            <h3>Accessibility</h3>
+
+            <p>
+                We aim to make our platform easy to navigate
+                and accessible across different devices,
+                helping visitors explore its features whether
+                they are using a computer, tablet or smartphone.
+            </p>
+        </div>
+
+        <div class="benefit-card">
+            <span class="benefit-number">03</span>
+
+            <h3>Continuous Improvement</h3>
+
+            <p>
+                We believe a strong digital platform should
+                keep growing. We continuously seek ways to
+                improve functionality, strengthen the user
+                experience and introduce features that provide
+                practical value to our visitors.
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+<!-- =====================================
+&#x20;    FINAL CALL TO ACTION
+===================================== -->
+
+<section class="home-cta">
+
+<div class="home-cta-content">
+
+    <p class="section-label">
+        TAKE THE NEXT STEP WITH SAMTECH
+    </p>
+
+    <h2>
+        Your Ideas. Your Growth.
+        Your Digital Future.
+    </h2>
+
+    <p>
+        Whether you are searching for opportunities,
+        developing your digital skills, exploring technology
+        projects or looking for products and services,
+        SAMTECH SOLUTIONS invites you to become part of
+        a growing digital platform built around innovation,
+        learning and opportunity.
+    </p>
+
+    <div class="hero-actions">
+
+        {% if current_user.is_authenticated %}
+
+            <a href="{{ url_for('main.about') }}" class="btn">
+                Learn More About Us →
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('auth.register') }}" class="btn">
+                Join SAMTECH SOLUTIONS
+            </a>
+
+            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">
+                Sign In
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+</section>
+
+<section class="home-dynamic-section">
+    <div class="container">
+        <div class="home-dynamic-heading">
+            <p class="section-label">OUR WORK</p>
+            <h2>Featured Projects</h2>
+            <p>Explore selected digital projects developed through SAMTECH SOLUTIONS.</p>
+        </div>
+
+        <div class="home-dynamic-grid">
+            <article class="home-dynamic-card">
+                <p class="section-label">WEB PLATFORM</p>
+                <h3>SAMTECH SOLUTIONS</h3>
+                <p>A digital platform bringing together business services, blogging, opportunities and technology.</p>
+                <a href="{{ url_for('main.portfolio') }}">Explore Portfolio</a>
+            </article>
+
+            <article class="home-dynamic-card">
+                <p class="section-label">OPPORTUNITY PLATFORM</p>
+                <h3>SAMTECHACADEMY</h3>
+                <p>A platform designed to connect students with digital opportunities, jobs and useful resources.</p>
+                <a href="{{ url_for('main.portfolio') }}">Explore Portfolio</a>
+            </article>
+
+            <article class="home-dynamic-card">
+                <p class="section-label">ARTIFICIAL INTELLIGENCE</p>
+                <h3>SAM-AI ROBOT</h3>
+                <p>An AI project exploring conversational intelligence, voice interaction and computer vision.</p>
+                <a href="{{ url_for('main.portfolio') }}">Explore Portfolio</a>
+            </article>
+        </div>
     </div>
 </section>
 
 
-<section class="home-platform">
+<section class="home-dynamic-section">
     <div class="container">
-
-        <div class="platform-heading">
-            <div>
-                <p class="section-label">EXPLORE</p>
-                <h2>Everything in one place.</h2>
-            </div>
-
-            <p>
-                A simple space to learn, create, discover
-                and connect with digital possibilities.
-            </p>
+        <div class="home-dynamic-heading">
+            <p class="section-label">EXPLORE POSSIBILITIES</p>
+            <h2>Latest Opportunities</h2>
+            <p>Discover recently published opportunities.</p>
         </div>
 
+        <div class="home-dynamic-grid">
+            {% for opportunity in latest_opportunities %}
+                <article class="home-dynamic-card">
+                    <p class="section-label">{{ opportunity.category }}</p>
+                    <h3>{{ opportunity.title }}</h3>
+                    <p>{{ opportunity.description | truncate(180) }}</p>
 
-        <div class="platform-grid">
-
-            <a href="{{ url_for('blog.index') }}" class="platform-card">
-
-                <div class="card-top">
-                    <span>01</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-
-                <div class="card-content">
-                    <p>KNOWLEDGE</p>
-
-                    <h3>Blog</h3>
-
-                    <span>
-                        Technology, learning, AI,
-                        programming and practical ideas.
-                    </span>
-                </div>
-
-                <div class="card-link">
-                    Explore Blog <b>→</b>
-                </div>
-
-            </a>
-
-
-            <a href="{{ url_for('main.portfolio') }}" class="platform-card">
-
-                <div class="card-top">
-                    <span>02</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-
-                <div class="card-content">
-                    <p>CREATION</p>
-
-                    <h3>Portfolio</h3>
-
-                    <span>
-                        Applications, websites, experiments
-                        and projects built with purpose.
-                    </span>
-                </div>
-
-                <div class="card-link">
-                    View Portfolio <b>→</b>
-                </div>
-
-            </a>
-
-
-            <a href="{{ url_for('opportunities.index') }}" class="platform-card">
-
-                <div class="card-top">
-                    <span>03</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-
-                <div class="card-content">
-                    <p>DISCOVER</p>
-
-                    <h3>Opportunities</h3>
-
-                    <span>
-                        Jobs, scholarships, internships,
-                        freelance work and digital opportunities.
-                    </span>
-                </div>
-
-                <div class="card-link">
-                    Find Opportunities <b>→</b>
-                </div>
-
-            </a>
-
-
-            <a href="{{ url_for('business.index') }}" class="platform-card">
-
-                <div class="card-top">
-                    <span>04</span>
-                    <span class="card-arrow">↗</span>
-                </div>
-
-                <div class="card-content">
-                    <p>BUSINESS</p>
-
-                    <h3>Business</h3>
-
-                    <span>
-                        Explore digital products and services
-                        available through SAMTECH SOLUTIONS.
-                    </span>
-                </div>
-
-                <div class="card-link">
-                    Visit Business <b>→</b>
-                </div>
-
-            </a>
-
+                    {% if opportunity.application_url %}
+                        <a href="{{ opportunity.application_url }}" target="_blank" rel="noopener noreferrer">
+                            View Opportunity
+                        </a>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>No published opportunities are available right now.</p>
+            {% endfor %}
         </div>
 
+        <div class="home-dynamic-action">
+            <a href="{{ url_for('opportunities.index') }}" class="btn">
+                View All Opportunities
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<section class="home-dynamic-section">
+    <div class="container">
+        <div class="home-dynamic-heading">
+            <p class="section-label">KNOWLEDGE AND LEARNING</p>
+            <h2>Latest Blog Posts</h2>
+            <p>Read the latest articles and insights from our platform.</p>
+        </div>
+
+        <div class="home-dynamic-grid">
+            {% for post in latest_blog_posts %}
+                <article class="home-dynamic-card">
+                    <p class="section-label">{{ post.category }}</p>
+                    <h3>{{ post.title }}</h3>
+                    <p>{{ post.excerpt | truncate(180) }}</p>
+                    <a href="{{ url_for('blog.detail', slug=post.slug) }}">
+                        Read Article
+                    </a>
+                </article>
+            {% else %}
+                <p>No approved blog posts are available yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="home-dynamic-action">
+            <a href="{{ url_for('blog.index') }}" class="btn">
+                View All Articles
+            </a>
+        </div>
     </div>
 </section>
 

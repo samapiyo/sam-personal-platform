@@ -8,8 +8,7 @@ def get_database_url():
         "sqlite:///site.db"
     ).strip()
 
-    # Some hosted PostgreSQL providers still return
-    # the legacy postgres:// scheme.
+    # Support legacy PostgreSQL connection URLs.
 
     if url.startswith("postgres://"):
 
@@ -30,11 +29,35 @@ def get_database_url():
 
 class Config:
 
+    # =========================================
+    # CORE SECURITY
+    # =========================================
+
     SECRET_KEY = os.getenv("SECRET_KEY")
+
+    SESSION_COOKIE_HTTPONLY = True
+
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    SESSION_COOKIE_SECURE = (
+        os.getenv("SESSION_COOKIE_SECURE", "0") == "1"
+    )
+
+    # =========================================
+    # DATABASE
+    # =========================================
 
     SQLALCHEMY_DATABASE_URI = get_database_url()
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+    }
+
+    # =========================================
+    # API
+    # =========================================
 
     API_KEY = os.getenv(
         "API_KEY",
@@ -59,10 +82,6 @@ class Config:
         "ADMIN_PASSWORD",
         ""
     )
-
-    # =========================================
-    # EMAIL / PASSWORD RESET
-    # =========================================
 
     # =========================================
     # M-PESA
@@ -103,21 +122,7 @@ class Config:
         ""
     )
 
-
-MPESA_TRANSACTION_TYPE = os.getenv(
-    "MPESA_TRANSACTION_TYPE",
-    "CustomerBuyGoodsOnline"
-)
-
-# =========================================
-# SESSION SECURITY
-# =========================================
-
-SESSION_COOKIE_HTTPONLY = True
-
-SESSION_COOKIE_SAMESITE = "Lax"
-
-SESSION_COOKIE_SECURE = os.getenv(
-    "SESSION_COOKIE_SECURE",
-    "0"
-) == "1"
+    MPESA_TRANSACTION_TYPE = os.getenv(
+        "MPESA_TRANSACTION_TYPE",
+        "CustomerBuyGoodsOnline"
+    )

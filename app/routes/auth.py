@@ -2,9 +2,8 @@ import os
 import requests
 import secrets
 
-
 from datetime import datetime, timedelta, timezone
-
+from markupsafe import escape
 
 from flask import (
     Blueprint,
@@ -23,9 +22,7 @@ from flask_login import (
     current_user,
 )
 
-from ..extensions import db
-from ..extensions import login_manager
-
+from ..extensions import db, login_manager, limiter
 from ..models.user import User
 from ..models.activity import Activity
 
@@ -96,12 +93,14 @@ def send_reset_email(user, reset_link):
         "onboarding@resend.dev",
     )
 
+    safe_username = escape(user.username)
+
     html = f"""
     <html>
         <body>
             <h2>SAMTECH SOLUTIONS</h2>
 
-            <p>Hello {user.username},</p>
+            <p>Hello {safe_username},</p>
 
             <p>
                 We received a request to reset the password
@@ -187,6 +186,10 @@ def send_reset_email(user, reset_link):
     "/register",
     methods=["GET", "POST"],
 )
+@limiter.limit(
+    "3 per hour",
+    methods=["POST"],
+)
 def register():
 
     if request.method == "POST":
@@ -206,14 +209,10 @@ def register():
             "",
         )
 
-        if (
-            not username
-            or not email
-            or len(password) < 8
-        ):
+        if not username or not email or len(password) < 12:
 
             flash(
-                "Enter all fields; password must be at least 8 characters.",
+                "Enter all fields; password must be at least 12 characters.",
                 "error",
             )
 
@@ -277,6 +276,14 @@ def register():
     "/login",
     methods=["GET", "POST"],
 )
+@limiter.limit(
+    "5 per minute",
+    methods=["POST"],
+)
+@limiter.limit(
+    "20 per hour",
+    methods=["POST"],
+)
 def login():
 
     if request.method == "POST":
@@ -331,6 +338,10 @@ def login():
     "/forgot-password",
     methods=["GET", "POST"],
 )
+@limiter.limit(
+    "3 per hour",
+    methods=["POST"],
+)
 def forgot_password():
 
     if request.method == "POST":
@@ -345,10 +356,6 @@ def forgot_password():
             .filter_by(email=email)
             .first()
         )
-
-        # Always show the same message.
-        # This prevents revealing whether
-        # an email address is registered.
 
         if user:
 
@@ -408,6 +415,10 @@ def forgot_password():
     "/reset-password/<token>",
     methods=["GET", "POST"],
 )
+@limiter.limit(
+    "5 per hour",
+    methods=["POST"],
+)
 def reset_password(token):
 
     user = (
@@ -439,11 +450,6 @@ def reset_password(token):
         return redirect(
             url_for("auth.forgot_password")
         )
-
-    # SQLite may return the stored datetime
-    # without timezone information.
-    # Treat it as UTC before comparing it
-    # with the current UTC time.
 
     if expires_at.tzinfo is None:
 
@@ -479,10 +485,10 @@ def reset_password(token):
             "",
         )
 
-        if len(password) < 8:
+        if len(password) < 12:
 
             flash(
-                "Password must be at least 8 characters.",
+                "Password must be at least 12 characters.",
                 "error",
             )
 
@@ -504,9 +510,6 @@ def reset_password(token):
         user.set_password(
             password
         )
-
-        # Invalidate the token immediately
-        # after a successful password change.
 
         user.reset_token = None
         user.reset_token_expires = None
@@ -532,7 +535,8 @@ def reset_password(token):
 # =========================================
 
 @auth_bp.route(
-    "/logout"
+    "/logout",
+    methods=["POST"]
 )
 @login_required
 def logout():

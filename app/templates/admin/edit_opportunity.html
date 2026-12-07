@@ -10,23 +10,15 @@
 
         <div>
             <p class="eyebrow">OPPORTUNITIES</p>
-
             <h1>Edit Opportunity</h1>
-
-            <p>
-                Update the opportunity information below.
-            </p>
+            <p>Update the opportunity information below.</p>
         </div>
 
-        <a
-            class="button secondary"
-            href="{{ url_for('admin.opportunities') }}"
-        >
+        <a class="button secondary" href="{{ url_for('admin.opportunities') }}">
             &larr; Back to Opportunities
         </a>
 
     </div>
-
 
     <div class="admin-panel">
 
@@ -36,9 +28,10 @@
             class="admin-form"
         >
 
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
             <label>
                 Title
-
                 <input
                     name="title"
                     value="{{ opportunity.title }}"
@@ -46,20 +39,16 @@
                 >
             </label>
 
-
             <label>
                 Category
-
                 <input
                     name="category"
                     value="{{ opportunity.category }}"
                 >
             </label>
 
-
             <label>
                 Description
-
                 <textarea
                     name="description"
                     rows="8"
@@ -67,10 +56,8 @@
                 >{{ opportunity.description }}</textarea>
             </label>
 
-
             <label>
                 Application URL
-
                 <input
                     name="application_url"
                     type="url"
@@ -78,20 +65,13 @@
                 >
             </label>
 
-
             <div style="display:flex; gap:12px; flex-wrap:wrap;">
 
-                <button
-                    class="button"
-                    type="submit"
-                >
+                <button class="button" type="submit">
                     Save Changes
                 </button>
 
-                <a
-                    class="button secondary"
-                    href="{{ url_for('admin.opportunities') }}"
-                >
+                <a class="button secondary" href="{{ url_for('admin.opportunities') }}">
                     Cancel
                 </a>
 

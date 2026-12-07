@@ -96,6 +96,7 @@
                 method="post"
                 action="{{ url_for('main.support_reply', ticket_id=ticket.id) }}"
             >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                 <textarea
                     name="message"

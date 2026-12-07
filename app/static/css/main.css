@@ -2447,3 +2447,338 @@ button.button.full-width {
         padding: 40px 15px 70px;
     }
 }
+
+/* =========================================
+   SAMTECH SOLUTIONS - HOMEPAGE REDESIGN
+   Hybrid: Premium Navy + Clean White
+========================================= */
+
+/* Platform section */
+.home-platform {
+    background: #f5f8fc;
+    padding: 90px 0;
+}
+
+.platform-heading {
+    margin-bottom: 42px;
+}
+
+.platform-heading h2 {
+    color: #101d35;
+    font-size: clamp(30px, 4vw, 43px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.platform-heading > p {
+    color: #64748b;
+    max-width: 420px;
+    line-height: 1.8;
+}
+
+.platform-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.platform-card {
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 25px;
+    border: 1px solid #e1e8f2;
+    border-radius: 18px;
+    background: #ffffff;
+    text-decoration: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.platform-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 40px rgba(15, 35, 70, 0.10);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.card-arrow {
+    color: #1769e0;
+    font-size: 23px;
+}
+
+.card-content {
+    margin: 35px 0;
+}
+
+.card-content p {
+    color: #1769e0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.card-content h3 {
+    color: #10213d;
+    font-size: 25px;
+    margin: 10px 0;
+}
+
+.card-content span {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.card-link {
+    color: #1769e0;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* Benefits section */
+.home-benefits {
+    background: #ffffff;
+    padding: 100px 24px;
+}
+
+.home-benefits-container {
+    max-width: 1150px;
+    margin: 0 auto;
+}
+
+.home-benefits-heading {
+    max-width: 650px;
+    margin-bottom: 45px;
+}
+
+.home-benefits-heading h2 {
+    color: #10213d;
+    font-size: clamp(32px, 4vw, 45px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin: 12px 0;
+}
+
+.home-benefits-heading > p:last-child {
+    color: #64748b;
+    line-height: 1.8;
+}
+
+.benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.benefit-card {
+    padding: 30px;
+    border: 1px solid #e6edf5;
+    border-radius: 16px;
+    background: #f8faff;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.benefit-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(15, 35, 70, 0.08);
+}
+
+.benefit-number {
+    display: inline-block;
+    color: #1769e0;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 22px;
+}
+
+.benefit-card h3 {
+    color: #10213d;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.benefit-card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* Final call-to-action section */
+.home-cta {
+    padding: 100px 24px;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(34, 117, 255, 0.28), transparent 35%),
+        linear-gradient(135deg, #07152d, #102c55 65%, #0b1d39);
+    text-align: center;
+}
+
+.home-cta-content {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.home-cta .section-label {
+    color: #75b5ff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.home-cta h2 {
+    color: #ffffff;
+    font-size: clamp(34px, 5vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    margin: 18px 0;
+}
+
+.home-cta-content > p:not(.section-label) {
+    color: #c4d3e8;
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+.home-cta .hero-actions {
+    justify-content: center;
+}
+
+/* Responsive homepage layout */
+@media (max-width: 950px) {
+    .platform-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .home-platform {
+        padding: 65px 0;
+    }
+
+    .platform-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .platform-card {
+        min-height: 260px;
+    }
+
+    .benefits-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-benefits {
+        padding: 70px 20px;
+    }
+
+    .home-cta {
+        padding: 75px 20px;
+    }
+
+    .home-cta .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* HOMEPAGE DYNAMIC CONTENT */
+
+.home-dynamic-section {
+    padding: 75px 20px;
+    background: #f6f8fc;
+}
+
+.home-dynamic-section:nth-of-type(even) {
+    background: #ffffff;
+}
+
+.home-dynamic-section .container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.home-dynamic-heading {
+    max-width: 720px;
+    margin-bottom: 35px;
+}
+
+.home-dynamic-heading h2 {
+    color: #10213a;
+    font-size: 32px;
+    margin: 10px 0;
+}
+
+.home-dynamic-heading > p:last-child {
+    color: #64748b;
+    line-height: 1.7;
+}
+
+.home-dynamic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.home-dynamic-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf2;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 8px 25px rgba(15, 35, 65, 0.05);
+}
+
+.home-dynamic-card h3 {
+    color: #10213a;
+    font-size: 21px;
+    margin: 12px 0;
+}
+
+.home-dynamic-card > p:not(.section-label) {
+    color: #64748b;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.home-dynamic-card a {
+    display: inline-block;
+    color: #1769aa;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-dynamic-card a:hover {
+    text-decoration: underline;
+}
+
+.home-dynamic-action {
+    margin-top: 30px;
+}
+
+@media (max-width: 850px) {
+    .home-dynamic-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .home-dynamic-section {
+        padding: 50px 16px;
+    }
+
+    .home-dynamic-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-dynamic-heading h2 {
+        font-size: 26px;
+    }
+}

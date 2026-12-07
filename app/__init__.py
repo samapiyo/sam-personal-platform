@@ -1,32 +1,49 @@
 import os
+
 from dotenv import load_dotenv
 
-# Load .env BEFORE importing Config
+# Load environment variables before importing Config.
 load_dotenv()
 
 from flask import Flask
+
 from .config import Config
-from .extensions import db, login_manager
+from .extensions import db, login_manager, csrf, limiter
 
-# Load local .env when developing. Render uses its Environment Variables instead.
-load_dotenv()
 
+# =========================================
+# ADMIN ACCOUNT INITIALIZATION
+# =========================================
 
 def ensure_admin():
     from .models.user import User
 
-    admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
-    admin_username = os.getenv("ADMIN_USERNAME", "Samapiyo").strip()
-    admin_password = os.getenv("ADMIN_PASSWORD", "")
+    admin_email = os.getenv(
+        "ADMIN_EMAIL",
+        "",
+    ).strip().lower()
+
+    admin_username = os.getenv(
+        "ADMIN_USERNAME",
+        "Samapiyo",
+    ).strip()
+
+    admin_password = os.getenv(
+        "ADMIN_PASSWORD",
+        "",
+    )
 
     if not admin_email or not admin_password:
         raise RuntimeError(
             "ADMIN_EMAIL and ADMIN_PASSWORD must be configured."
         )
 
-    user = User.query.filter_by(email=admin_email).first()
+    user = User.query.filter_by(
+        email=admin_email
+    ).first()
 
     if user is None:
+
         user = User(
             username=admin_username,
             email=admin_email,
@@ -38,9 +55,12 @@ def ensure_admin():
         db.session.add(user)
         db.session.commit()
 
-        print(f"Admin account created: {admin_email}")
+        print(
+            f"Admin account created: {admin_email}"
+        )
 
     else:
+
         changed = False
 
         if not user.is_admin:
@@ -50,24 +70,77 @@ def ensure_admin():
         if changed:
             db.session.commit()
 
-        print(f"Admin account verified: {admin_email}")
+        print(
+            f"Admin account verified: {admin_email}"
+        )
 
+
+# =========================================
+# APPLICATION FACTORY
+# =========================================
 
 def create_app():
+
     app = Flask(__name__)
+
     app.config.from_object(Config)
 
-    # Never silently run production with a known/default secret.
-    if not app.config.get("SECRET_KEY"):
-        app.config["SECRET_KEY"] = "dev-only-change-me"
+    # =========================================
+    # BROWSER SECURITY HEADERS
+    # =========================================
 
-        if os.getenv("FLASK_ENV") == "production":
-            raise RuntimeError("SECRET_KEY must be set in production.")
+    @app.after_request
+    def add_security_headers(response):
+
+        response.headers["X-Content-Type-Options"] = "nosniff"
+
+        response.headers["X-Frame-Options"] = "SAMEORIGIN"
+
+        response.headers["Referrer-Policy"] = (
+            "strict-origin-when-cross-origin"
+        )
+
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=()"
+        )
+
+        response.headers["X-XSS-Protection"] = "0"
+
+        response.headers["Cross-Origin-Opener-Policy"] = (
+            "same-origin"
+        )
+
+        return response
+
+    # =========================================
+    # CORE SECRET KEY VALIDATION
+    # =========================================
+
+    if not app.config.get("SECRET_KEY"):
+
+        raise RuntimeError(
+            "SECRET_KEY is missing. "
+            "Configure it in your .env file "
+            "or deployment environment variables."
+        )
+
+    # =========================================
+    # EXTENSIONS
+    # =========================================
 
     db.init_app(app)
 
     login_manager.init_app(app)
+
+    csrf.init_app(app)
+
+    limiter.init_app(app)
+
     login_manager.login_view = "auth.login"
+
+    # =========================================
+    # BLUEPRINTS
+    # =========================================
 
     from .routes.main import main_bp
     from .routes.auth import auth_bp
@@ -83,8 +156,13 @@ def create_app():
     app.register_blueprint(business_bp)
     app.register_blueprint(opportunities_bp)
 
+    # =========================================
+    # GOOGLE ADS
+    # =========================================
+
     @app.route("/ads.txt")
     def ads_txt():
+
         return (
             "google.com, pub-4993367308877776, DIRECT, "
             "f08c47fec0942fa0"
@@ -92,17 +170,20 @@ def create_app():
             "Content-Type": "text/plain"
         }
 
+    # =========================================
+    # DATABASE INITIALIZATION
+    # =========================================
+
     with app.app_context():
+
         from . import models
 
         db.create_all()
 
-        # Ensure the deployment always has the configured administrator.
+        # Ensure the configured administrator exists.
         ensure_admin()
 
-        # Stage 3 adds BlogPost.category.
-        # This compatibility migration keeps an existing
-        # Stage 2 SQLite/PostgreSQL database usable.
+        # Stage 3 compatibility migration.
         from sqlalchemy import inspect, text
 
         inspector = inspect(db.engine)
@@ -113,6 +194,7 @@ def create_app():
         }
 
         if "category" not in columns:
+
             db.session.execute(
                 text(
                     "ALTER TABLE blog_post "

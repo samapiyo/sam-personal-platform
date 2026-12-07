@@ -10,23 +10,15 @@
 
         <div>
             <p class="eyebrow">ADMIN PRODUCTS</p>
-
             <h1>Edit Product</h1>
-
-            <p>
-                Update the product information below.
-            </p>
+            <p>Update the product information below.</p>
         </div>
 
-        <a
-            class="button secondary"
-            href="{{ url_for('admin.products') }}"
-        >
+        <a class="button secondary" href="{{ url_for('admin.products') }}">
             &larr; Back to Products
         </a>
 
     </div>
-
 
     <div class="admin-panel">
 
@@ -35,11 +27,11 @@
             action="{{ url_for('admin.edit_product', product_id=product.id) }}"
         >
 
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
             <div class="form-group">
 
-                <label for="name">
-                    Product Name
-                </label>
+                <label for="name">Product Name</label>
 
                 <input
                     id="name"
@@ -51,12 +43,9 @@
 
             </div>
 
-
             <div class="form-group">
 
-                <label for="category">
-                    Category
-                </label>
+                <label for="category">Category</label>
 
                 <input
                     id="category"
@@ -67,12 +56,9 @@
 
             </div>
 
-
             <div class="form-group">
 
-                <label for="description">
-                    Description
-                </label>
+                <label for="description">Description</label>
 
                 <textarea
                     id="description"
@@ -82,12 +68,9 @@
 
             </div>
 
-
             <div class="form-group">
 
-                <label for="price">
-                    Price
-                </label>
+                <label for="price">Price</label>
 
                 <input
                     id="price"
@@ -101,12 +84,9 @@
 
             </div>
 
-
             <div class="form-group">
 
-                <label for="stock">
-                    Stock
-                </label>
+                <label for="stock">Stock</label>
 
                 <input
                     id="stock"
@@ -119,20 +99,13 @@
 
             </div>
 
-
             <div style="display:flex; gap:12px; flex-wrap:wrap;">
 
-                <button
-                    class="button"
-                    type="submit"
-                >
+                <button class="button" type="submit">
                     Save Changes
                 </button>
 
-                <a
-                    class="button secondary"
-                    href="{{ url_for('admin.products') }}"
-                >
+                <a class="button secondary" href="{{ url_for('admin.products') }}">
                     Cancel
                 </a>
 

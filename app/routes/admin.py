@@ -53,9 +53,8 @@ def admin_required(view):
 
     return wrapped
 
-
 # =========================================
-# PRODUCT IMAGE UPLOAD SETTINGS
+# PRODUCT IMAGE UPLOAD SECURITY
 # =========================================
 
 ALLOWED_IMAGE_EXTENSIONS = {
@@ -66,8 +65,11 @@ ALLOWED_IMAGE_EXTENSIONS = {
     "webp",
 }
 
+MAX_PRODUCT_IMAGE_SIZE = 5 * 1024 * 1024
+
 
 def allowed_image(filename):
+
     return (
         filename
         and "." in filename
@@ -76,8 +78,34 @@ def allowed_image(filename):
     )
 
 
+def verify_image_content(data, extension):
+
+    if extension in {"jpg", "jpeg"}:
+        return data.startswith(b"\xff\xd8\xff")
+
+    if extension == "png":
+        return data.startswith(
+            b"\x89PNG\r\n\x1a\n"
+        )
+
+    if extension == "gif":
+        return data.startswith(
+            (b"GIF87a", b"GIF89a")
+        )
+
+    if extension == "webp":
+
+        return (
+            len(data) >= 12
+            and data[:4] == b"RIFF"
+            and data[8:12] == b"WEBP"
+        )
+
+    return False
+
+
 def save_product_image(image):
-    """Upload product images to Supabase Storage."""
+    """Validate and upload product images to Supabase Storage."""
 
     if not image or not image.filename:
         return ""
@@ -85,38 +113,100 @@ def save_product_image(image):
     if not allowed_image(image.filename):
         return None
 
-    supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
-    supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    safe_filename = secure_filename(
+        image.filename
+    )
+
+    extension = safe_filename.rsplit(
+        ".",
+        1
+    )[1].lower()
+
+    # Read at most 5 MB plus one byte.
+    image_data = image.stream.read(
+        MAX_PRODUCT_IMAGE_SIZE + 1
+    )
+
+    if not image_data:
+        return None
+
+    if len(image_data) > MAX_PRODUCT_IMAGE_SIZE:
+        current_app.logger.warning(
+            "Product image rejected: file exceeds 5 MB."
+        )
+        return None
+
+    # Verify the actual file signature.
+    if not verify_image_content(
+        image_data,
+        extension
+    ):
+        current_app.logger.warning(
+            "Product image rejected: invalid image contents."
+        )
+        return None
+
+    supabase_url = os.getenv(
+        "SUPABASE_URL",
+        ""
+    ).rstrip("/")
+
+    supabase_key = os.getenv(
+        "SUPABASE_SERVICE_ROLE_KEY",
+        ""
+    )
 
     if not supabase_url or not supabase_key:
-        print("Supabase Storage configuration is missing.")
+
+        current_app.logger.error(
+            "Supabase Storage configuration is missing."
+        )
+
         return False
 
-    extension = secure_filename(image.filename).rsplit(".", 1)[1].lower()
-    unique_filename = f"{uuid.uuid4().hex}.{extension}"
+    unique_filename = (
+        f"{uuid.uuid4().hex}.{extension}"
+    )
 
     bucket = "product-images"
-    encoded_filename = quote(unique_filename, safe="")
+
+    encoded_filename = quote(
+        unique_filename,
+        safe=""
+    )
 
     upload_url = (
         f"{supabase_url}/storage/v1/object/"
         f"{bucket}/{encoded_filename}"
     )
 
+    content_types = {
+        "jpg": "image/jpeg",
+        "jpeg": "image/jpeg",
+        "png": "image/png",
+        "gif": "image/gif",
+        "webp": "image/webp",
+    }
+
     try:
+
         upload_request = Request(
             upload_url,
-            data=image.read(),
+            data=image_data,
             headers={
                 "Authorization": f"Bearer {supabase_key}",
                 "apikey": supabase_key,
-                "Content-Type": image.mimetype or mimetypes.guess_type(image.filename)[0] or "application/octet-stream",
+                "Content-Type": content_types[extension],
                 "x-upsert": "false",
             },
             method="POST",
         )
 
-        with urlopen(upload_request, timeout=30) as response:
+        with urlopen(
+            upload_request,
+            timeout=30
+        ) as response:
+
             if response.status not in (200, 201):
                 return False
 
@@ -125,9 +215,20 @@ def save_product_image(image):
             f"{bucket}/{encoded_filename}"
         )
 
-    except (HTTPError, URLError, TimeoutError, OSError) as error:
-        print(f"Supabase image upload failed: {error}")
+    except (
+        HTTPError,
+        URLError,
+        TimeoutError,
+        OSError,
+    ) as error:
+
+        current_app.logger.error(
+            "Supabase image upload failed: %s",
+            error
+        )
+
         return False
+
 
 # =========================================
 # DASHBOARD

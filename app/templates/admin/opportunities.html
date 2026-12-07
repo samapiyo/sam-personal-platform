@@ -24,6 +24,8 @@
                 class="admin-form"
             >
 
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <label>
                     Title
 
@@ -144,6 +146,8 @@
                             action="{{ url_for('admin.toggle_opportunity', opportunity_id=item.id) }}"
                         >
 
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                             <button
                                 class="button small"
                                 type="submit"
@@ -161,6 +165,8 @@
                             action="{{ url_for('admin.delete_opportunity', opportunity_id=item.id) }}"
                             onsubmit="return confirm('Are you sure you want to permanently delete this opportunity?');"
                         >
+
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                             <button
                                 class="button small"

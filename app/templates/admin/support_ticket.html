@@ -102,6 +102,8 @@
                 action="{{ url_for('admin.support_reply', ticket_id=ticket.id) }}"
             >
 
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <textarea
                     name="message"
                     rows="7"
@@ -148,6 +150,8 @@
             method="post"
             action="{{ url_for('admin.support_status', ticket_id=ticket.id) }}"
         >
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <select name="status">
 

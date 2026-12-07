@@ -61,7 +61,17 @@
           </a>
         {% endif %}
 
-        <a href="{{ url_for('auth.logout') }}">Logout</a>
+        <form method="post"
+      action="{{ url_for('auth.logout') }}"
+      class="nav-logout-form">
+
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <button type="submit" class="nav-logout-button">
+    Logout
+  </button>
+
+</form>
 
       {% else %}
 
@@ -150,8 +160,8 @@
 
   <div class="footer-bottom">
 
-    © 2026 <strong>SAMTECH SOLUTIONS</strong>
-    · Built with SAM
+    © 2027 <strong>SAMTECH SOLUTIONS</strong>
+    · Built with <strong>BIG SAM</strong>
 
   </div>
 

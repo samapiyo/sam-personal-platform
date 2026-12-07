@@ -2,7 +2,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ..extensions import db
-from ..models import Activity, SupportReply, SupportTicket
+from ..models import Activity, BlogPost, Opportunity, SupportReply, SupportTicket
 
 
 main_bp = Blueprint("main", __name__)
@@ -29,29 +29,48 @@ def home():
         {
             "title": "Web Development",
             "text": "Modern websites and web applications.",
-            "icon": "💻",
+            "icon": "ðŸ’»",
         },
         {
             "title": "AI Solutions",
             "text": "Practical AI assistants and automation projects.",
-            "icon": "🤖",
+            "icon": "ðŸ¤–",
         },
         {
             "title": "Digital Services",
             "text": "Data, content and technical services for clients.",
-            "icon": "🚀",
+            "icon": "ðŸš€",
         },
         {
             "title": "Learning Resources",
             "text": "Tutorials, guides and technology articles.",
-            "icon": "📚",
+            "icon": "ðŸ“š",
         },
     ]
 
+    latest_opportunities = (
+        Opportunity.query
+        .filter_by(published=True)
+        .order_by(Opportunity.created_at.desc())
+        .limit(3)
+        .all()
+    )
+
+    latest_blog_posts = (
+        BlogPost.query
+        .filter_by(status="approved")
+        .order_by(BlogPost.created_at.desc())
+        .limit(3)
+        .all()
+    )
+
     return render_template(
         "main/home.html",
-        products=products
+        products=products,
+        latest_opportunities=latest_opportunities,
+        latest_blog_posts=latest_blog_posts
     )
+
 
 @main_bp.route("/portfolio")
 def portfolio():
@@ -319,4 +338,3 @@ def support_reply(ticket_id):
             ticket_id=ticket.id
         )
     )
-

@@ -15,7 +15,7 @@ from flask import (
 )
 from flask_login import login_required, current_user
 
-from ..extensions import db
+from ..extensions import db, csrf
 from ..mpesa import initiate_stk_push, normalize_phone
 from ..models import Product, Order, OrderItem, Activity, MpesaPayment
 
@@ -670,6 +670,7 @@ def payment_status(order_id):
 
 
 @business_bp.post("/payment/callback")
+@csrf.exempt
 def mpesa_callback():
     payload = request.get_json(silent=True) or {}
 

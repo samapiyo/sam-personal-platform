@@ -148,6 +148,8 @@
                                     ) }}"
                                 >
 
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                                     <button
                                         class="button small"
                                         type="submit"
@@ -175,6 +177,8 @@
                                         '{% if user.is_active %}Disable{% else %}Enable{% endif %} this user account?'
                                     );"
                                 >
+
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                                     <button
                                         class="button small {% if user.is_active %}danger{% endif %}"
