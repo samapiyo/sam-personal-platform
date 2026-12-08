@@ -2782,3 +2782,348 @@ button.button.full-width {
         font-size: 26px;
     }
 }
+
+/* =========================================
+   SAMTECH SOLUTIONS - LAYOUT SPACING FIX
+========================================= */
+
+/* Reduce spacing above content on all pages */
+.page {
+    padding: 35px 0;
+}
+
+/* Bring homepage welcome section closer to navigation */
+.hero {
+    min-height: 420px;
+}
+
+/* Reduce vertical space around homepage content */
+.hero-content {
+    padding: 55px 0;
+}
+
+/* Tablet adjustments */
+@media (max-width: 768px) {
+    .page {
+        padding: 30px 0;
+    }
+
+    .hero {
+        min-height: 380px;
+    }
+
+    .hero-content {
+        padding: 45px 0;
+    }
+}
+
+/* Small mobile adjustments */
+@media (max-width: 480px) {
+    .page {
+        padding: 25px 0;
+    }
+
+    .hero {
+        min-height: 350px;
+    }
+
+    .hero-content {
+        padding: 35px 0;
+    }
+}
+
+
+/* =========================================
+   SAMTECH SOLUTIONS - COMPACT SPACING
+========================================= */
+
+/* Reduce spacing across all inner pages */
+.page {
+    padding: 12px 0;
+}
+
+/* Reduce homepage hero height */
+.hero {
+    min-height: 300px;
+}
+
+/* Bring welcome text closer to navigation */
+.hero-content {
+    padding: 25px 0;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .page {
+        padding: 10px 0;
+    }
+
+    .hero {
+        min-height: 280px;
+    }
+
+    .hero-content {
+        padding: 22px 0;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .page {
+        padding: 8px 0;
+    }
+
+    .hero {
+        min-height: 260px;
+    }
+
+    .hero-content {
+        padding: 18px 0;
+    }
+}
+
+
+/* =========================================================
+   SAMTECH SOLUTIONS - FINAL COMPACT RESPONSIVE SPACING
+   These final overrides intentionally reduce excessive gaps
+   while preserving the existing colours, components and features.
+========================================================= */
+
+/* Shared inner-page layout */
+.page {
+    padding: 10px 0 22px;
+}
+
+/* Homepage hero: remove the oversized empty vertical area */
+.hero {
+    min-height: 0;
+    height: auto;
+}
+
+.hero-content {
+    padding: 22px 0;
+}
+
+.hero .eyebrow {
+    margin: 0 0 8px;
+}
+
+.hero h1 {
+    margin: 8px 0 12px;
+}
+
+.hero p {
+    margin-top: 0;
+    margin-bottom: 10px;
+    line-height: 1.65;
+}
+
+.hero-actions {
+    margin-top: 16px;
+}
+
+/* Homepage sections */
+.home-intro {
+    padding: 30px 16px 26px;
+}
+
+.home-platform {
+    padding: 32px 16px 40px;
+}
+
+.platform-heading {
+    margin-bottom: 22px;
+}
+
+.home-benefits {
+    padding: 42px 20px;
+}
+
+.home-benefits-heading {
+    margin-bottom: 26px;
+}
+
+.home-cta {
+    padding: 42px 20px;
+}
+
+.home-dynamic-section {
+    padding: 34px 16px;
+}
+
+.home-dynamic-heading {
+    margin-bottom: 22px;
+}
+
+/* Portfolio sections */
+.portfolio-hero {
+    padding: 32px 16px 26px;
+}
+
+.portfolio-section {
+    padding: 34px 16px 42px;
+}
+
+.portfolio-heading {
+    margin-bottom: 22px;
+}
+
+.portfolio-bottom {
+    padding: 30px 16px 42px;
+}
+
+/* Reduce the gap before the footer */
+.site-footer {
+    margin-top: 24px;
+}
+
+.footer-container {
+    padding: 30px 0;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .page {
+        padding: 9px 0 20px;
+    }
+
+    .hero-content {
+        padding: 20px 0;
+    }
+
+    .hero {
+        min-height: 0;
+        padding: 0;
+    }
+
+    .home-platform {
+        padding: 28px 16px 34px;
+    }
+
+    .home-benefits {
+        padding: 36px 18px;
+    }
+
+    .home-cta {
+        padding: 36px 18px;
+    }
+
+    .home-dynamic-section {
+        padding: 30px 15px;
+    }
+
+    .portfolio-hero {
+        padding: 28px 15px 22px;
+    }
+
+    .portfolio-section {
+        padding: 30px 15px 36px;
+    }
+
+    .portfolio-bottom {
+        padding: 26px 15px 36px;
+    }
+
+    .footer-container {
+        padding: 26px 0;
+    }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+    .page {
+        width: 94%;
+        padding: 7px 0 16px;
+    }
+
+    .hero {
+        min-height: 0;
+        padding: 0;
+        border-radius: 0 0 18px 18px;
+    }
+
+    .hero-content {
+        padding: 17px 0;
+    }
+
+    .hero .eyebrow {
+        font-size: 0.62rem;
+        letter-spacing: 1.3px;
+        padding: 6px 10px;
+    }
+
+    .hero h1 {
+        font-size: clamp(1.85rem, 8.5vw, 2.25rem);
+        line-height: 1.08;
+        letter-spacing: -0.8px;
+        margin: 8px 0 10px;
+    }
+
+    .hero p {
+        font-size: 0.94rem;
+        line-height: 1.55;
+        margin-bottom: 8px;
+    }
+
+    .hero-actions {
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .hero-actions .btn {
+        width: 100%;
+    }
+
+    .home-intro {
+        padding: 24px 14px 20px;
+    }
+
+    .home-platform {
+        padding: 25px 14px 30px;
+    }
+
+    .home-benefits {
+        padding: 30px 15px;
+    }
+
+    .home-benefits-heading {
+        margin-bottom: 20px;
+    }
+
+    .home-cta {
+        padding: 30px 15px;
+    }
+
+    .home-dynamic-section {
+        padding: 25px 14px;
+    }
+
+    .home-dynamic-heading {
+        margin-bottom: 18px;
+    }
+
+    .portfolio-hero {
+        padding: 24px 14px 20px;
+    }
+
+    .portfolio-section {
+        padding: 25px 14px 30px;
+    }
+
+    .portfolio-heading {
+        margin-bottom: 18px;
+    }
+
+    .portfolio-bottom {
+        padding: 22px 14px 30px;
+    }
+
+    .site-footer {
+        margin-top: 18px;
+    }
+
+    .footer-container {
+        padding: 22px 0;
+        gap: 18px;
+    }
+}
