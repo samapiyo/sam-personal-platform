@@ -14,13 +14,7 @@ html {
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
-  background: #f6f8fb;
-  color: #172033;
   line-height: 1.6;
-}
-
-a {
-  color: inherit;
 }
 
 img {
@@ -37,9 +31,6 @@ img {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
 }
 
 .nav-container {
@@ -53,10 +44,6 @@ img {
 
   gap: 20px;
 }
-
-/* =========================================
-   3D SAMTECH SOLUTIONS BRAND
-========================================= */
 
 /* =========================================
    PREMIUM 3D SAMTECH SOLUTIONS BRAND
@@ -79,10 +66,7 @@ img {
     position: relative;
     display: inline-block;
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 1.38rem;
-    font-weight: 950;
-    letter-spacing: 1.8px;
-    
+
     /* Metallic face */
     background: linear-gradient(
         180deg,
@@ -96,22 +80,6 @@ img {
 
     -webkit-background-clip: text;
     background-clip: text;
-    color: transparent;
-
-    /* Premium depth */
-    text-shadow:
-        0 1px 0 #ffffff,
-        1px 1px 0 #b8bec7,
-        2px 2px 0 #9da5af,
-        3px 3px 0 #858e99,
-        4px 4px 0 #6e7782,
-        5px 5px 0 #59616c,
-        7px 8px 12px rgba(0, 0, 0, 0.28);
-
-    transform: translateZ(18px);
-    transition:
-        transform 0.3s ease,
-        filter 0.3s ease;
 }
 
 /* Thin premium highlight */
@@ -139,19 +107,8 @@ img {
 .brand-sub {
     position: relative;
     display: block;
-    margin-top: 6px;
 
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 0.64rem;
-    font-weight: 900;
-    letter-spacing: 6px;
-    text-transform: uppercase;
-
-    color: #095dec;
-
-    text-shadow:
-        1px 1px 0 #ffffff,
-        2px 2px 3px rgba(0, 0, 0, 0.18);
 
     transform: translateZ(8px);
 }
@@ -178,11 +135,6 @@ img {
 
 /* Hover = slight 3D lift */
 .brand:hover .brand-main {
-    transform:
-        translateY(-3px)
-        translateZ(25px)
-        rotateX(4deg);
-
     filter:
         brightness(1.08)
         drop-shadow(0 8px 8px rgba(218, 8, 110, 0.18));
@@ -218,7 +170,6 @@ img {
     font-size: 1.35rem;
     font-weight: 900;
     letter-spacing: 1.5px;
-    color: #172033;
     text-shadow:
         1px 1px 0 #c7ccd5,
         2px 2px 0 #aeb5c0,
@@ -234,7 +185,6 @@ img {
     font-weight: 800;
     letter-spacing: 3px;
     text-transform: uppercase;
-    color: #596579;
     text-shadow:
         1px 1px 0 #d5d9df,
         2px 2px 4px rgba(0, 0, 0, 0.15);
@@ -302,7 +252,7 @@ main {
 .page {
   width: min(1150px, 92%);
   margin: 0 auto;
-  padding: 70px 0;
+  padding: 10px 0 22px;
 }
 
 .eyebrow {
@@ -351,9 +301,6 @@ h2 {
   border: 1px solid #172033;
   border-radius: 9px;
 
-  background: #172033;
-  color: #ffffff;
-
   text-decoration: none;
   font-weight: 700;
   cursor: pointer;
@@ -367,11 +314,6 @@ h2 {
 .btn:hover {
   transform: translateY(-1px);
   opacity: 0.92;
-}
-
-.btn-secondary {
-  background: #ffffff;
-  color: #172033;
 }
 
 .btn-primary {
@@ -406,23 +348,8 @@ h2 {
   margin-bottom: 10px;
   border-radius: 9px;
   border: 1px solid #d9dee8;
-  background: #ffffff;
 }
 
-.flash.success {
-  border-color: #a7d7b5;
-  background: #edf9f0;
-}
-
-.flash.error {
-  border-color: #e3aaaa;
-  background: #fff1f1;
-}
-
-
-/* =========================================
-   HOME
-========================================= */
 
 /* =========================================
    PREMIUM SAMTECH SOLUTIONS HERO
@@ -431,7 +358,6 @@ h2 {
 .hero {
     position: relative;
     overflow: hidden;
-    min-height: 560px;
     display: flex;
     align-items: center;
 
@@ -515,8 +441,6 @@ h2 {
 
     width: min(1150px, 92%);
     margin: 0 auto;
-
-    padding: 90px 0;
 }
 
 /* Small category line */
@@ -547,9 +471,6 @@ h2 {
 /* Main heading */
 .hero h1 {
     max-width: 850px;
-
-    margin-top: 22px;
-    margin-bottom: 22px;
 
     font-size: clamp(
         2.5rem,
@@ -591,8 +512,6 @@ h2 {
 
     font-size: 1.18rem;
 
-    line-height: 1.8;
-
     color: #c6cedd;
 }
 
@@ -602,8 +521,6 @@ h2 {
     flex-wrap: wrap;
 
     gap: 14px;
-
-    margin-top: 32px;
 }
 
 /* Explore button */
@@ -670,14 +587,8 @@ h2 {
 @media (max-width: 768px) {
 
     .hero {
-        min-height: 500px;
-
         border-radius:
             0 0 22px 22px;
-    }
-
-    .hero-content {
-        padding: 70px 0;
     }
 
     .hero h1 {
@@ -701,27 +612,6 @@ h2 {
 
     .hero-actions .btn {
         width: 100%;
-    }
-}
-
-/* Small phones */
-@media (max-width: 480px) {
-
-    .hero {
-        min-height: 470px;
-    }
-
-    .hero-content {
-        padding: 55px 0;
-    }
-
-    .hero .eyebrow {
-        font-size: 0.65rem;
-        letter-spacing: 1.7px;
-    }
-
-    .hero h1 {
-        font-size: 2.15rem;
     }
 }
 
@@ -821,7 +711,6 @@ h2 {
 
 .contact-method p {
   margin: 0 0 5px;
-  color: #647084;
 }
 
 .contact-method a {
@@ -872,11 +761,7 @@ select {
   width: 100%;
   padding: 12px 13px;
 
-  border: 1px solid #cfd5df;
   border-radius: 9px;
-
-  background: #ffffff;
-  color: #172033;
 
   font: inherit;
 }
@@ -884,13 +769,6 @@ select {
 textarea {
   resize: vertical;
   min-height: 130px;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  outline: 2px solid #dce4ff;
-  border-color: #6675d9;
 }
 
 
@@ -999,7 +877,6 @@ table {
   width: 100%;
   min-width: 650px;
   border-collapse: collapse;
-  background: #ffffff;
 }
 
 th,
@@ -1010,7 +887,6 @@ td {
 }
 
 th {
-  background: #f5f7fa;
   font-weight: 800;
 }
 
@@ -1047,16 +923,9 @@ th {
    FOOTER
 ========================================= */
 
-.site-footer {
-  margin-top: 60px;
-  background: #172033;
-  color: #ffffff;
-}
-
 .footer-container {
   width: min(1150px, 92%);
   margin: 0 auto;
-  padding: 45px 0;
 
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -1068,14 +937,7 @@ th {
   color: #c7ced9;
 }
 
-.footer-links {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
 .footer-links a {
-  color: #ffffff;
   text-decoration: none;
 }
 
@@ -1138,10 +1000,6 @@ th {
     align-items: stretch;
 
     padding: 15px;
-
-    background: #ffffff;
-    border-bottom: 1px solid #e5e7eb;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
   }
 
   .main-nav.open {
@@ -1157,14 +1015,6 @@ th {
     text-align: center;
   }
 
-  .page {
-    padding: 50px 0;
-  }
-
-  .hero {
-    padding: 65px 0 50px;
-  }
-
   .about-grid,
   .contact-grid,
   .support-grid {
@@ -1173,11 +1023,6 @@ th {
 
   .blog-grid {
     grid-template-columns: 1fr;
-  }
-
-  .footer-container {
-    grid-template-columns: 1fr;
-    gap: 25px;
   }
 
   .product-card {
@@ -1192,11 +1037,6 @@ th {
 ========================================= */
 
 @media (max-width: 480px) {
-
-  .page {
-    width: 94%;
-    padding: 40px 0;
-  }
 
   h1 {
     font-size: 2rem;
@@ -1225,10 +1065,6 @@ th {
     width: 100%;
   }
 
-  .footer-links {
-    grid-template-columns: 1fr;
-  }
-
 }
 
 
@@ -1252,6 +1088,7 @@ select:focus-visible {
   outline: 3px solid #b9c6ff;
   outline-offset: 2px;
 }
+
 /* =========================================
    PREMIUM FOOTER BRAND
 ========================================= */
@@ -1507,7 +1344,6 @@ button.button.full-width {
     width: 100%;
     height: 240px;
     overflow: hidden;
-    background: #f1f5f9;
     position: relative;
 }
 
@@ -1569,7 +1405,6 @@ button.button.full-width {
 }
 
 .shop-card-body p {
-    color: #596579;
     margin-bottom: 15px;
 }
 
@@ -1840,12 +1675,6 @@ button.button.full-width {
 
 
 /* =========================================
-   M-PESA PAYMENT BUTTON
-   ========================================= */
-
-
-
-/* =========================================
    MOBILE ADMIN DASHBOARD
    ========================================= */
 
@@ -1920,9 +1749,6 @@ button.button.full-width {
 
     cursor: pointer;
 
-    background: #16a34a;
-    color: #ffffff;
-
     box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
 
     transition:
@@ -1932,7 +1758,6 @@ button.button.full-width {
 }
 
 .mpesa-button:hover {
-    background: #15803d;
     transform: translateY(-2px);
     box-shadow: 0 10px 24px rgba(22, 163, 74, 0.30);
 }
@@ -1964,10 +1789,6 @@ button.button.full-width {
 /* =========================================
    SAMTECH SOLUTIONS - HOME PAGE
 ========================================= */
-
-.home-intro {
-    padding: 80px 20px 65px;
-}
 
 .home-intro .container {
     max-width: 1180px;
@@ -2004,10 +1825,6 @@ button.button.full-width {
    PLATFORM
 ========================================= */
 
-.home-platform {
-    padding: 65px 20px 90px;
-}
-
 .home-platform .container {
     max-width: 1180px;
     margin: 0 auto;
@@ -2018,21 +1835,16 @@ button.button.full-width {
     justify-content: space-between;
     align-items: flex-end;
     gap: 40px;
-    margin-bottom: 30px;
 }
 
 .platform-heading h2 {
     margin: 0;
-    font-size: clamp(2rem, 4vw, 3.2rem);
     line-height: 1;
-    letter-spacing: -.045em;
 }
 
 .platform-heading > p {
-    max-width: 390px;
     margin: 0;
     font-size: .95rem;
-    line-height: 1.7;
     opacity: .58;
 }
 
@@ -2041,51 +1853,20 @@ button.button.full-width {
    CARDS
 ========================================= */
 
-.platform-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-}
-
 .platform-card {
-    min-height: 370px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    text-decoration: none;
     color: inherit;
-
-    border: 1px solid rgba(0, 0, 0, .09);
-    border-radius: 18px;
-
-    background: rgba(255, 255, 255, .45);
-
-    transition:
-        transform .25s ease,
-        box-shadow .25s ease,
-        border-color .25s ease,
-        background .25s ease;
 }
 
 .platform-card:hover {
-    transform: translateY(-7px);
     border-color: rgba(0, 0, 0, .18);
     background: rgba(255, 255, 255, .75);
-    box-shadow: 0 20px 45px rgba(0, 0, 0, .10);
 }
 
 .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    font-size: .72rem;
-    font-weight: 800;
     opacity: .45;
 }
 
 .card-arrow {
-    font-size: 1.1rem;
     opacity: .8;
     transition: transform .25s ease;
 }
@@ -2094,24 +1875,13 @@ button.button.full-width {
     transform: translate(3px, -3px);
 }
 
-.card-content {
-    margin-top: auto;
-}
-
 .card-content p {
     margin: 0 0 8px;
-
-    font-size: .65rem;
-    font-weight: 900;
-    letter-spacing: .14em;
 
     opacity: .45;
 }
 
 .card-content h3 {
-    margin: 0 0 12px;
-
-    font-size: 2rem;
     line-height: 1;
 
     letter-spacing: -.04em;
@@ -2119,9 +1889,6 @@ button.button.full-width {
 
 .card-content span {
     display: block;
-
-    font-size: .9rem;
-    line-height: 1.65;
 
     opacity: .62;
 }
@@ -2132,9 +1899,6 @@ button.button.full-width {
     display: flex;
     align-items: center;
     gap: 8px;
-
-    font-size: .85rem;
-    font-weight: 800;
 }
 
 .card-link b {
@@ -2151,10 +1915,6 @@ button.button.full-width {
 ========================================= */
 
 @media (max-width: 950px) {
-
-    .platform-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
 
     .platform-heading {
         align-items: flex-start;
@@ -2176,10 +1936,6 @@ button.button.full-width {
         font-size: .98rem;
     }
 
-    .home-platform {
-        padding: 45px 15px 65px;
-    }
-
     .platform-heading {
         display: block;
     }
@@ -2189,22 +1945,13 @@ button.button.full-width {
     }
 
     .platform-grid {
-        grid-template-columns: 1fr;
         gap: 12px;
-    }
-
-    .platform-card {
-        min-height: 300px;
     }
 }
 
 /* =========================================
    PORTFOLIO PAGE
 ========================================= */
-
-.portfolio-hero {
-    padding: 80px 20px 70px;
-}
 
 .portfolio-hero .container,
 .portfolio-section .container,
@@ -2245,17 +1992,12 @@ button.button.full-width {
    PORTFOLIO SECTION
 ========================================= */
 
-.portfolio-section {
-    padding: 65px 20px 90px;
-}
-
 .portfolio-heading {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
 
     gap: 40px;
-    margin-bottom: 32px;
 }
 
 .portfolio-heading h2 {
@@ -2379,10 +2121,6 @@ button.button.full-width {
    BOTTOM SECTION
 ========================================= */
 
-.portfolio-bottom {
-    padding: 50px 20px 100px;
-}
-
 .portfolio-bottom h2 {
     margin: 0;
 
@@ -2456,11 +2194,6 @@ button.button.full-width {
 /* Platform section */
 .home-platform {
     background: #f5f8fc;
-    padding: 90px 0;
-}
-
-.platform-heading {
-    margin-bottom: 42px;
 }
 
 .platform-heading h2 {
@@ -2545,11 +2278,6 @@ button.button.full-width {
 }
 
 /* Benefits section */
-.home-benefits {
-    background: #ffffff;
-    padding: 100px 24px;
-}
-
 .home-benefits-container {
     max-width: 1150px;
     margin: 0 auto;
@@ -2557,7 +2285,6 @@ button.button.full-width {
 
 .home-benefits-heading {
     max-width: 650px;
-    margin-bottom: 45px;
 }
 
 .home-benefits-heading h2 {
@@ -2569,7 +2296,6 @@ button.button.full-width {
 }
 
 .home-benefits-heading > p:last-child {
-    color: #64748b;
     line-height: 1.8;
 }
 
@@ -2614,7 +2340,6 @@ button.button.full-width {
 
 /* Final call-to-action section */
 .home-cta {
-    padding: 100px 24px;
     background:
         radial-gradient(circle at 85% 20%, rgba(34, 117, 255, 0.28), transparent 35%),
         linear-gradient(135deg, #07152d, #102c55 65%, #0b1d39);
@@ -2693,7 +2418,6 @@ button.button.full-width {
 /* HOMEPAGE DYNAMIC CONTENT */
 
 .home-dynamic-section {
-    padding: 75px 20px;
     background: #f6f8fc;
 }
 
@@ -2708,7 +2432,6 @@ button.button.full-width {
 
 .home-dynamic-heading {
     max-width: 720px;
-    margin-bottom: 35px;
 }
 
 .home-dynamic-heading h2 {
@@ -2783,116 +2506,12 @@ button.button.full-width {
     }
 }
 
-/* =========================================
-   SAMTECH SOLUTIONS - LAYOUT SPACING FIX
-========================================= */
-
-/* Reduce spacing above content on all pages */
-.page {
-    padding: 35px 0;
-}
-
-/* Bring homepage welcome section closer to navigation */
-.hero {
-    min-height: 420px;
-}
-
-/* Reduce vertical space around homepage content */
-.hero-content {
-    padding: 55px 0;
-}
-
-/* Tablet adjustments */
-@media (max-width: 768px) {
-    .page {
-        padding: 30px 0;
-    }
-
-    .hero {
-        min-height: 380px;
-    }
-
-    .hero-content {
-        padding: 45px 0;
-    }
-}
-
-/* Small mobile adjustments */
-@media (max-width: 480px) {
-    .page {
-        padding: 25px 0;
-    }
-
-    .hero {
-        min-height: 350px;
-    }
-
-    .hero-content {
-        padding: 35px 0;
-    }
-}
-
-
-/* =========================================
-   SAMTECH SOLUTIONS - COMPACT SPACING
-========================================= */
-
-/* Reduce spacing across all inner pages */
-.page {
-    padding: 12px 0;
-}
-
-/* Reduce homepage hero height */
-.hero {
-    min-height: 300px;
-}
-
-/* Bring welcome text closer to navigation */
-.hero-content {
-    padding: 25px 0;
-}
-
-/* Tablet */
-@media (max-width: 768px) {
-    .page {
-        padding: 10px 0;
-    }
-
-    .hero {
-        min-height: 280px;
-    }
-
-    .hero-content {
-        padding: 22px 0;
-    }
-}
-
-/* Mobile */
-@media (max-width: 480px) {
-    .page {
-        padding: 8px 0;
-    }
-
-    .hero {
-        min-height: 260px;
-    }
-
-    .hero-content {
-        padding: 18px 0;
-    }
-}
-
 
 /* =========================================================
    SAMTECH SOLUTIONS - FINAL COMPACT RESPONSIVE SPACING
    These final overrides intentionally reduce excessive gaps
    while preserving the existing colours, components and features.
 ========================================================= */
-
-/* Shared inner-page layout */
-.page {
-    padding: 10px 0 22px;
-}
 
 /* Homepage hero: remove the oversized empty vertical area */
 .hero {
@@ -2970,15 +2589,6 @@ button.button.full-width {
 
 .portfolio-bottom {
     padding: 30px 16px 42px;
-}
-
-/* Reduce the gap before the footer */
-.site-footer {
-    margin-top: 24px;
-}
-
-.footer-container {
-    padding: 30px 0;
 }
 
 /* Tablet */
@@ -3127,3 +2737,622 @@ button.button.full-width {
         gap: 18px;
     }
 }
+
+/* =========================================================
+   SAMTECH SOLUTIONS - PREMIUM HYBRID DESIGN SYSTEM
+   Clean white pages + premium navy navigation and footer.
+   Preserves existing layouts, functionality and spacing.
+========================================================= */
+
+:root {
+    color-scheme: light;
+
+    --sam-bg: #f5f7fb;
+    --sam-white: #ffffff;
+    --sam-navy: #0b1730;
+    --sam-navy-light: #142743;
+    --sam-blue: #1769e0;
+    --sam-cyan: #36b9d5;
+    --sam-text: #172033;
+    --sam-muted: #64748b;
+    --sam-border: #e2e8f0;
+}
+
+/* =========================================
+   GLOBAL PAGE COLOURS
+========================================= */
+
+html {
+    background: var(--sam-bg);
+}
+
+body {
+    background: #f5f7fb;
+    color: var(--sam-text);
+}
+
+main {
+    background: transparent;
+}
+
+.page {
+    color: var(--sam-text);
+}
+
+.page h1,
+.page h2,
+.page h3,
+.page h4 {
+    color: var(--sam-navy);
+}
+
+.page p,
+.page li,
+.page .lead {
+    color: var(--sam-muted);
+}
+
+.eyebrow,
+.section-label,
+.home-eyebrow,
+.portfolio-eyebrow {
+    color: var(--sam-blue);
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+.navbar {
+    background: #08152d;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    backdrop-filter: blur(14px);
+}
+
+.brand-main {
+    color: #ffffff;
+}
+
+.brand-sub {
+    color: #a9c9ff;
+}
+
+.main-nav a {
+    color: #e7eefb;
+}
+
+.main-nav a:hover,
+.main-nav a:focus-visible {
+    background: rgba(105,167,255,0.16);
+    color: #ffffff;
+}
+
+.nav-register {
+    border-color: rgba(255,255,255,0.4);
+}
+
+.menu-toggle {
+    color: #ffffff;
+}
+
+/* =========================================
+   HERO SECTIONS
+   Keep existing premium dark hero design.
+========================================= */
+
+.hero,
+.portfolio-hero,
+.home-cta {
+    color: #ffffff;
+}
+
+.hero h1,
+.hero h2,
+.hero h3,
+.portfolio-hero h1,
+.home-cta h2 {
+    color: #ffffff;
+}
+
+.hero p,
+.portfolio-hero p {
+    color: #cbd5e1;
+}
+
+.hero .eyebrow {
+    color: #c5d9ff;
+}
+
+/* =========================================
+   GENERAL CARDS
+========================================= */
+
+.card,
+.product-card,
+.blog-card,
+.support-card,
+.order-card,
+.about-card,
+.about-cta,
+.contact-card,
+.contact-success,
+.home-dynamic-card,
+.admin-stat,
+.admin-panel,
+.shop-card,
+.platform-card,
+.portfolio-card,
+.benefit-card {
+    color: var(--sam-text);
+    background: #ffffff;
+    border: 1px solid var(--sam-border);
+    box-shadow: 0 7px 22px rgba(15,35,65,0.05);
+}
+
+.card h1,
+.card h2,
+.card h3,
+.product-card h2,
+.product-card h3,
+.blog-card h2,
+.blog-card h3,
+.support-card h2,
+.support-card h3,
+.order-card h2,
+.order-card h3,
+.about-card h2,
+.about-card h3,
+.contact-card h2,
+.contact-card h3,
+.home-dynamic-card h3,
+.admin-panel h2,
+.admin-panel h3,
+.shop-card h2,
+.shop-card h3,
+.platform-card h3,
+.portfolio-card h3,
+.benefit-card h3 {
+    color: var(--sam-navy);
+}
+
+.card p,
+.product-card p,
+.blog-card p,
+.support-card p,
+.order-card p,
+.about-card p,
+.about-cta p,
+.contact-card p,
+.contact-success p,
+.home-dynamic-card p,
+.admin-panel p,
+.shop-card p,
+.platform-card span,
+.portfolio-card span,
+.benefit-card p {
+    color: var(--sam-muted);
+}
+
+/* =========================================
+   HOME PAGE
+========================================= */
+
+.home-intro,
+.home-platform,
+.home-dynamic-section,
+.home-dynamic-section:nth-of-type(even),
+.portfolio-section,
+.portfolio-bottom {
+    background: #ffffff;
+    color: var(--sam-text);
+}
+
+.home-intro h1,
+.platform-heading h2,
+.home-benefits-heading h2,
+.home-dynamic-heading h2,
+.portfolio-heading h2,
+.portfolio-bottom h2 {
+    color: var(--sam-navy);
+}
+
+.home-description,
+.platform-heading > p,
+.home-dynamic-heading > p:last-child,
+.portfolio-intro,
+.portfolio-heading > p,
+.portfolio-bottom > .container > p:last-child {
+    color: var(--sam-muted);
+    opacity: 1;
+}
+
+/* Platform cards */
+
+.platform-card {
+    background: #ffffff;
+    border-color: var(--sam-border);
+}
+
+.platform-card:hover,
+.portfolio-card:hover,
+.benefit-card:hover,
+.home-dynamic-card:hover,
+.shop-card:hover {
+    border-color: rgba(23,105,224,0.35);
+    box-shadow: 0 15px 35px rgba(15,35,65,0.10);
+}
+
+.card-top,
+.portfolio-number,
+.portfolio-card-content p,
+.portfolio-tech {
+    color: #64748b;
+}
+
+.card-content h3,
+.portfolio-card-content h3 {
+    color: var(--sam-navy);
+}
+
+.card-content span,
+.portfolio-card-content span {
+    color: var(--sam-muted);
+    opacity: 1;
+}
+
+.card-link,
+.card-arrow,
+.home-dynamic-card a {
+    color: var(--sam-blue);
+}
+
+/* Benefits section */
+
+.home-benefits {
+    background: #f1f5fb;
+    color: var(--sam-text);
+}
+
+.home-benefits-heading h2 {
+    color: var(--sam-navy);
+}
+
+.home-benefits-heading > p:last-child {
+    color: var(--sam-muted);
+}
+
+/* =========================================
+   PORTFOLIO
+========================================= */
+
+.portfolio-hero {
+    background:
+        radial-gradient(circle at 85% 20%, rgba(34,117,255,0.22), transparent 35%),
+        linear-gradient(135deg, #07152d, #102c55 65%, #0b1d39);
+}
+
+.portfolio-card {
+    background: #ffffff;
+    border-color: var(--sam-border);
+}
+
+.portfolio-card-content h3 {
+    color: var(--sam-navy);
+}
+
+/* =========================================
+   LINKS
+========================================= */
+
+a {
+    color: var(--sam-blue);
+}
+
+a:hover {
+    color: #0b4eaf;
+}
+
+.main-nav a {
+    color: #e7eefb;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.btn {
+    background: linear-gradient(135deg, #1769e0, #1254b5);
+    border-color: #1769e0;
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(23,105,224,0.16);
+}
+
+.btn:hover {
+    background: linear-gradient(135deg, #287cf0, #1769e0);
+    color: #ffffff;
+}
+
+.btn-secondary {
+    background: linear-gradient(145deg, #e8edf5, #cbd5e1);
+    border-color: #b8c4d5;
+    color: #172033;
+}
+
+.btn-whatsapp {
+    background: #198754;
+    border-color: #198754;
+    color: #ffffff;
+}
+
+/* Universal action buttons */
+
+a.button,
+button.button,
+input.button {
+    background: linear-gradient(145deg, #ffffff, #dce4ef);
+    color: #172033 !important;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 10px rgba(15,35,65,0.10);
+}
+
+a.button.secondary,
+button.button.secondary,
+input.button.secondary {
+    background: linear-gradient(145deg, #263b59, #0b1730);
+    color: #ffffff !important;
+    border-color: #263b59;
+}
+
+a.button.danger,
+button.button.danger {
+    background: linear-gradient(145deg, #ef4444, #b91c1c);
+    color: #ffffff !important;
+    border-color: #b91c1c;
+}
+
+/* =========================================
+   FORMS
+========================================= */
+
+input,
+textarea,
+select {
+    background: #ffffff;
+    color: #172033;
+    border: 1px solid #cbd5e1;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #94a3b8;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 2px solid rgba(23,105,224,0.15);
+    border-color: #1769e0;
+}
+
+.form-group label {
+    color: var(--sam-navy);
+}
+
+/* =========================================
+   TABLES AND ADMIN DATA
+========================================= */
+
+table {
+    background: #ffffff;
+    color: var(--sam-text);
+}
+
+th {
+    background: #edf2f8;
+    color: var(--sam-navy);
+}
+
+td,
+th {
+    border-bottom-color: #e2e8f0;
+}
+
+.admin-product-item,
+.mini-list > div {
+    border-bottom-color: #e2e8f0;
+}
+
+.admin-product-info small,
+.mini-list small {
+    color: var(--sam-muted);
+}
+
+.panel-head h2 {
+    color: var(--sam-navy);
+}
+
+/* =========================================
+   CONTACT AND NOTIFICATIONS
+========================================= */
+
+.contact-method {
+    border-bottom-color: #e2e8f0;
+}
+
+.contact-method p {
+    color: var(--sam-muted);
+}
+
+.contact-icon,
+.contact-note,
+.status {
+    background: #f1f5f9;
+    color: #334155;
+    border-color: #e2e8f0;
+}
+
+.flash {
+    background: #ffffff;
+    color: #172033;
+    border-color: #d9dee8;
+}
+
+.flash.success {
+    background: #ecfdf3;
+    color: #166534;
+    border-color: #bbf7d0;
+}
+
+.flash.error {
+    background: #fef2f2;
+    color: #991b1b;
+    border-color: #fecaca;
+}
+
+/* =========================================
+   PRODUCT IMAGES
+========================================= */
+
+.shop-card-image {
+    background: #f1f5f9;
+}
+
+.shop-card-body h2 a {
+    color: var(--sam-navy);
+}
+
+.shop-card-body p {
+    color: var(--sam-muted);
+}
+
+.admin-product-image,
+.admin-image-placeholder {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+/* =========================================
+   ADMIN DASHBOARD
+========================================= */
+
+.admin-stat,
+.admin-panel {
+    background: #ffffff;
+    color: var(--sam-text);
+}
+
+.admin-stat span {
+    color: var(--sam-muted);
+}
+
+.admin-stat strong {
+    color: var(--sam-navy);
+}
+
+/* =========================================
+   M-PESA
+   Keep payment buttons green.
+========================================= */
+
+.mpesa-button {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.mpesa-button:hover {
+    background: #15803d;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.site-footer {
+    margin-top: 24px;
+    background: #08152d;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    color: #ffffff;
+}
+
+.footer-container {
+    padding: 30px 0;
+}
+
+.footer-container p,
+.footer-bottom {
+    color: #c1ccdc;
+}
+
+.footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 22px;
+}
+
+.footer-links a {
+    color: #e2eaf7;
+}
+
+.footer-links a:hover {
+    color: #8bbaff;
+}
+
+.footer-bottom {
+    border-top-color: rgba(255,255,255,0.12);
+}
+
+.footer-brand-sub {
+    color: #c7ced9;
+}
+
+/* =========================================
+   MOBILE NAVIGATION
+========================================= */
+
+@media (max-width: 768px) {
+
+    .main-nav {
+        background: #08152d;
+        border-bottom: 1px solid rgba(255,255,255,0.12);
+        box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+    }
+
+    .main-nav a {
+        color: #e7eefb;
+    }
+
+    .main-nav a:hover {
+        background: rgba(105,167,255,0.16);
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .footer-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
+
+@media (max-width: 480px) {
+
+    .footer-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+    }
+
+    .footer-links a {
+        padding: 5px 0;
+    }
+
+    .site-footer {
+        margin-top: 18px;
+    }
+}
+
