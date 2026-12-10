@@ -56,8 +56,18 @@ class Config:
     }
 
     # =========================================
-    # API
+    # API AND AI ASSISTANT
     # =========================================
+
+    GEMINI_API_KEY = os.getenv(
+        "GEMINI_API_KEY",
+        ""
+    )
+
+    GEMINI_MODEL = os.getenv(
+        "GEMINI_MODEL",
+        "gemini-3.5-flash-lite"
+    )
 
     API_KEY = os.getenv(
         "API_KEY",

@@ -11,3 +11,5 @@ requests>=2.32,<3
 gunicorn>=23,<24
 Flask-Limiter>=3.12,<5
 redis>=5,<7
+
+google-genai[httpx]>=1.0

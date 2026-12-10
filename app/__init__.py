@@ -1,12 +1,25 @@
-import os
-
+﻿import os
 from dotenv import load_dotenv
 
-# Load environment variables before importing Config.
-load_dotenv()
-
 from flask import Flask
+from sqlalchemy import inspect, text
 
+# =========================================
+# LOAD ENVIRONMENT VARIABLES FIRST
+# =========================================
+
+PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))
+)
+
+ENV_FILE = os.path.join(PROJECT_ROOT, ".env")
+
+load_dotenv(
+    dotenv_path=ENV_FILE,
+    override=True
+)
+
+# Import application modules AFTER loading .env
 from .config import Config
 from .extensions import db, login_manager, csrf, limiter
 
@@ -16,21 +29,19 @@ from .extensions import db, login_manager, csrf, limiter
 # =========================================
 
 def ensure_admin():
+
     from .models.user import User
 
     admin_email = os.getenv(
-        "ADMIN_EMAIL",
-        "",
+        "ADMIN_EMAIL", ""
     ).strip().lower()
 
     admin_username = os.getenv(
-        "ADMIN_USERNAME",
-        "Samapiyo",
+        "ADMIN_USERNAME", "Samapiyo"
     ).strip()
 
     admin_password = os.getenv(
-        "ADMIN_PASSWORD",
-        "",
+        "ADMIN_PASSWORD", ""
     )
 
     if not admin_email or not admin_password:
@@ -55,9 +66,7 @@ def ensure_admin():
         db.session.add(user)
         db.session.commit()
 
-        print(
-            f"Admin account created: {admin_email}"
-        )
+        print(f"Admin account created: {admin_email}")
 
     else:
 
@@ -70,9 +79,7 @@ def ensure_admin():
         if changed:
             db.session.commit()
 
-        print(
-            f"Admin account verified: {admin_email}"
-        )
+        print(f"Admin account verified: {admin_email}")
 
 
 # =========================================
@@ -84,6 +91,18 @@ def create_app():
     app = Flask(__name__)
 
     app.config.from_object(Config)
+
+    # =========================================
+    # CORE SECRET KEY VALIDATION
+    # =========================================
+
+    if not app.config.get("SECRET_KEY"):
+
+        raise RuntimeError(
+            "SECRET_KEY is missing. "
+            "Configure it in your .env file "
+            "or deployment environment variables."
+        )
 
     # =========================================
     # BROWSER SECURITY HEADERS
@@ -113,19 +132,7 @@ def create_app():
         return response
 
     # =========================================
-    # CORE SECRET KEY VALIDATION
-    # =========================================
-
-    if not app.config.get("SECRET_KEY"):
-
-        raise RuntimeError(
-            "SECRET_KEY is missing. "
-            "Configure it in your .env file "
-            "or deployment environment variables."
-        )
-
-    # =========================================
-    # EXTENSIONS
+    # INITIALIZE EXTENSIONS
     # =========================================
 
     db.init_app(app)
@@ -139,10 +146,11 @@ def create_app():
     login_manager.login_view = "auth.login"
 
     # =========================================
-    # BLUEPRINTS
+    # REGISTER BLUEPRINTS
     # =========================================
 
     from .routes.main import main_bp
+    from .ai_assistant.routes import ai_bp
     from .routes.auth import auth_bp
     from .routes.admin import admin_bp
     from .routes.blog import blog_bp
@@ -150,6 +158,7 @@ def create_app():
     from .routes.opportunities import opportunities_bp
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(ai_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(blog_bp)
@@ -180,11 +189,11 @@ def create_app():
 
         db.create_all()
 
-        # Ensure the configured administrator exists.
         ensure_admin()
 
-        # Stage 3 compatibility migration.
-        from sqlalchemy import inspect, text
+        # =========================================
+        # STAGE 3 COMPATIBILITY MIGRATION
+        # =========================================
 
         inspector = inspect(db.engine)
 
