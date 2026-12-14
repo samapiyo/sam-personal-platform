@@ -1,4 +1,4 @@
-/* =========================================
+﻿/* =========================================
    SAMTECH SOLUTIONS
    PUBLIC AI ASSISTANT
    CHAT + VOICE INPUT + VOICE OUTPUT
@@ -39,12 +39,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let history = [];
     let speechEnabled = false;
-    let recognition = null;
+
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let audioChunks = [];
     let listening = false;
     let starting = false;
+    let transcribing = false;
 
     /* =========================================
-       STATUS MESSAGES
+       VOICE STATUS
     ========================================= */
 
     function setVoiceStatus(message) {
@@ -160,6 +164,59 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =========================================
+       MICROPHONE BUTTON STATE
+    ========================================= */
+
+    function setMicrophoneButton(active) {
+
+        if (!voiceInput) {
+            return;
+        }
+
+        voiceInput.textContent = active ? "Stop" : "Mic";
+        voiceInput.classList.toggle("is-listening", active);
+        voiceInput.classList.toggle("listening", active);
+        voiceInput.setAttribute("aria-pressed", String(active));
+        voiceInput.setAttribute(
+            "aria-label",
+            active ? "Stop voice recording" : "Start voice recording"
+        );
+    }
+
+    function resetMicrophoneButton() {
+
+        listening = false;
+        starting = false;
+        setMicrophoneButton(false);
+    }
+
+    /* =========================================
+       STOP MICROPHONE
+    ========================================= */
+
+    function stopListening() {
+
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+            setVoiceStatus("Finishing recording...");
+            mediaRecorder.stop();
+            return;
+        }
+
+        if (starting && !mediaRecorder) {
+            starting = false;
+            resetMicrophoneButton();
+
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+
+            setVoiceStatus("Recording cancelled.");
+        }
+    }
+
+
+    /* =========================================
        OPEN AND CLOSE ASSISTANT
     ========================================= */
 
@@ -170,18 +227,6 @@ document.addEventListener("DOMContentLoaded", () => {
         toggle.setAttribute("aria-expanded", "true");
 
         input.focus();
-    }
-
-    function stopListening() {
-
-        if (recognition && (listening || starting)) {
-
-            try {
-                recognition.stop();
-            } catch (error) {
-                console.warn("Could not stop microphone.");
-            }
-        }
     }
 
     function closeAssistant() {
@@ -292,221 +337,257 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* =========================================
-       MICROPHONE SUPPORT
+       AUDIO RECORDING AND GEMINI TRANSCRIPTION
     ========================================= */
 
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
+    function getSupportedAudioType() {
 
-    function resetMicrophoneButton() {
-
-        listening = false;
-        starting = false;
-
-        if (voiceInput) {
-
-            voiceInput.textContent = "Mic";
-
-            voiceInput.classList.remove("is-listening");
-            voiceInput.classList.remove("listening");
-
-            voiceInput.setAttribute("aria-pressed", "false");
-
-            voiceInput.setAttribute(
-                "aria-label",
-                "Start voice input"
-            );
+        if (!window.MediaRecorder) {
+            return "";
         }
+
+        const candidates = [
+            "audio/webm;codecs=opus",
+            "audio/webm",
+            "audio/ogg;codecs=opus",
+            "audio/ogg",
+            "audio/mp4"
+        ];
+
+        return candidates.find(type =>
+            MediaRecorder.isTypeSupported(type)
+        ) || "";
     }
 
-    function recognitionErrorMessage(error) {
+    async function startMicrophone() {
 
-        switch (error) {
-
-            case "not-allowed":
-            case "service-not-allowed":
-                return "Microphone permission was denied. Allow microphone access for SAMTECH SOLUTIONS in your browser settings.";
-
-            case "no-speech":
-                return "No speech detected. Please speak clearly and try again.";
-
-            case "audio-capture":
-                return "The browser could not access your microphone.";
-
-            case "network":
-                return "Voice recognition encountered a network problem. Check your internet connection.";
-
-            case "language-not-supported":
-                return "English voice recognition is not supported.";
-
-            case "aborted":
-                return "Voice recognition was stopped.";
-
-            default:
-                return "Voice recognition is temporarily unavailable. Please try again.";
-        }
-    }
-
-    function startMicrophone() {
-
-        if (starting || listening || !recognition) {
+        if (starting || listening || transcribing) {
             return;
         }
 
-        if (!window.isSecureContext) {
-
+        if (
+            !window.isSecureContext ||
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia ||
+            !window.MediaRecorder
+        ) {
             setVoiceStatus(
-                "Microphone access requires HTTPS or localhost."
+                "Audio recording requires a supported browser and HTTPS or localhost."
             );
+            return;
+        }
 
+        if (!csrfToken) {
+            setVoiceStatus(
+                "Your session needs refreshing. Reload the page and try again."
+            );
             return;
         }
 
         starting = true;
-
-        setVoiceStatus("Starting microphone...");
+        audioChunks = [];
+        setMicrophoneButton(true);
+        setVoiceStatus("Requesting microphone access...");
 
         try {
 
-            recognition.start();
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
+            });
+
+            const mimeType = getSupportedAudioType();
+
+            mediaRecorder = mimeType
+                ? new MediaRecorder(mediaStream, { mimeType })
+                : new MediaRecorder(mediaStream);
+
+            mediaRecorder.ondataavailable = event => {
+
+                if (event.data && event.data.size > 0) {
+                    audioChunks.push(event.data);
+                }
+            };
+
+            mediaRecorder.onerror = event => {
+                console.error(
+                    "SAMTECH AI audio recording error:",
+                    event.error || event
+                );
+                setVoiceStatus(
+                    "An audio recording error occurred. Please try again."
+                );
+            };
+
+            mediaRecorder.onstop = async () => {
+
+                const recordedType =
+                    mediaRecorder.mimeType || mimeType || "audio/webm";
+
+                const audioBlob = new Blob(audioChunks, {
+                    type: recordedType
+                });
+
+                if (mediaStream) {
+                    mediaStream.getTracks().forEach(track => track.stop());
+                    mediaStream = null;
+                }
+
+                mediaRecorder = null;
+                audioChunks = [];
+                resetMicrophoneButton();
+
+                if (!audioBlob.size) {
+                    setVoiceStatus(
+                        "No audio was captured. Please try recording again."
+                    );
+                    return;
+                }
+
+                await transcribeRecording(audioBlob);
+            };
+
+            mediaRecorder.start(250);
+            starting = false;
+            listening = true;
+            setMicrophoneButton(true);
+            setVoiceStatus(
+                "Recording... Speak naturally. Press Stop when you are finished."
+            );
 
         } catch (error) {
 
-            starting = false;
+            console.error(
+                "SAMTECH AI microphone access failed:",
+                error
+            );
 
-            if (error.name === "InvalidStateError") {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
 
+            mediaRecorder = null;
+            resetMicrophoneButton();
+
+            if (error && error.name === "NotAllowedError") {
                 setVoiceStatus(
-                    "Voice recognition is already running. Please wait."
+                    "Microphone permission was denied. Allow microphone access for this website in Chrome."
                 );
-
+            } else if (error && error.name === "NotFoundError") {
+                setVoiceStatus(
+                    "No microphone was found. Connect or enable a microphone and try again."
+                );
             } else {
-
                 setVoiceStatus(
-                    "Could not start the microphone. Please try again."
-                );
-
-                console.error(
-                    "SAMTECH AI microphone start error:",
-                    error
+                    "Could not start audio recording. Check your microphone and try again."
                 );
             }
         }
     }
 
-    if (SpeechRecognition && voiceInput) {
+    async function transcribeRecording(audioBlob) {
 
-        recognition = new SpeechRecognition();
+        if (transcribing) {
+            return;
+        }
 
-        recognition.lang = "en-US";
-        recognition.continuous = false;
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
+        transcribing = true;
 
-        recognition.onstart = () => {
+        if (voiceInput) {
+            voiceInput.disabled = true;
+        }
 
-            starting = false;
-            listening = true;
+        setVoiceStatus("Transcribing your recording...");
 
-            voiceInput.textContent = "Stop";
+        try {
 
-            voiceInput.classList.add("is-listening");
-            voiceInput.classList.add("listening");
+            const extension = audioBlob.type.includes("ogg")
+                ? "ogg"
+                : audioBlob.type.includes("mp4")
+                    ? "mp4"
+                    : "webm";
 
-            voiceInput.setAttribute("aria-pressed", "true");
+            const formData = new FormData();
 
-            voiceInput.setAttribute(
-                "aria-label",
-                "Stop voice input"
+            formData.append(
+                "audio",
+                audioBlob,
+                `samtech-recording.${extension}`
             );
 
-            setVoiceStatus(
-                "Listening. Speak clearly into your microphone."
-            );
-        };
+            const response = await fetch("/ai/transcribe", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken
+                },
+                body: formData
+            });
 
-        recognition.onresult = event => {
+            let data = {};
 
-            let finalTranscript = "";
-            let interimTranscript = "";
+            try {
+                data = await response.json();
+            } catch (error) {
+                throw new Error("The transcription server returned an invalid response.");
+            }
 
-            for (
-                let i = event.resultIndex;
-                i < event.results.length;
-                i++
+            if (
+                !response.ok ||
+                !data ||
+                typeof data.transcript !== "string" ||
+                !data.transcript.trim()
             ) {
-
-                const transcript =
-                    event.results[i][0].transcript;
-
-                if (event.results[i].isFinal) {
-                    finalTranscript += transcript;
-                } else {
-                    interimTranscript += transcript;
-                }
-            }
-
-            if (finalTranscript.trim()) {
-
-                const existingText = input.value.trim();
-
-                input.value = (
-                    existingText + " " + finalTranscript.trim()
-                ).trim();
-
-                setVoiceStatus(
-                    "Speech captured. Review your message and press Send."
-                );
-
-                input.focus();
-
-            } else if (interimTranscript.trim()) {
-
-                setVoiceStatus(
-                    "Recognising: " + interimTranscript.trim()
+                throw new Error(
+                    data.error || "The recording could not be transcribed."
                 );
             }
-        };
 
-        recognition.onerror = event => {
+            const transcript = data.transcript.trim();
+            const existingText = input.value.trim();
 
-            starting = false;
+            input.value = existingText
+                ? `${existingText} ${transcript}`
+                : transcript;
+
+            input.focus();
+            setVoiceStatus(
+                "Transcription ready. Review your message and press Send."
+            );
+
+        } catch (error) {
+
+            console.error("SAMTECH AI transcription failed:", error);
 
             setVoiceStatus(
-                recognitionErrorMessage(event.error)
+                error.message ||
+                "The recording could not be transcribed. Please try again."
             );
 
-            console.warn(
-                "SAMTECH AI speech recognition encountered an error:",
-                event.error
-            );
-        };
+        } finally {
 
-        recognition.onnomatch = () => {
+            transcribing = false;
 
-            setVoiceStatus(
-                "Your speech was not recognised. Please try again."
-            );
-        };
+            if (voiceInput) {
+                voiceInput.disabled = false;
+            }
+        }
+    }
 
-        recognition.onend = () => {
-
-            resetMicrophoneButton();
-        };
+    if (
+        voiceInput &&
+        window.MediaRecorder &&
+        navigator.mediaDevices &&
+        navigator.mediaDevices.getUserMedia
+    ) {
 
         voiceInput.addEventListener("click", () => {
 
-            if (listening) {
-
-                recognition.stop();
-
-                setVoiceStatus("Stopping microphone...");
-
-                return;
-            }
-
-            if (starting) {
+            if (starting || listening) {
+                stopListening();
                 return;
             }
 
@@ -516,19 +597,19 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (voiceInput) {
 
         voiceInput.disabled = true;
-
         voiceInput.title =
-            "Voice input is not supported by this browser.";
+            "Audio recording is not supported by this browser.";
 
         voiceInput.setAttribute(
             "aria-label",
-            "Voice input is not supported"
+            "Audio recording is not supported"
         );
 
         setVoiceStatus(
-            "Voice input is not supported by this browser. Please use Chrome or Microsoft Edge."
+            "Audio recording is not supported. Please use an updated version of Chrome or Edge over HTTPS."
         );
     }
+
 
     /* =========================================
        SEND MESSAGE TO GEMINI
@@ -540,7 +621,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const message = input.value.trim();
 
-        if (!message || send.disabled) {
+        if (!message || send.disabled || transcribing || listening || starting) {
             return;
         }
 
@@ -644,7 +725,11 @@ document.addEventListener("DOMContentLoaded", () => {
             input.disabled = false;
 
             if (voiceInput) {
-                voiceInput.disabled = !recognition;
+                voiceInput.disabled = !(
+                    window.MediaRecorder &&
+                    navigator.mediaDevices &&
+                    navigator.mediaDevices.getUserMedia
+                );
             }
 
             input.focus();

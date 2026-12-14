@@ -521,3 +521,109 @@ def chat():
                 "Please try again shortly."
             )
         }), 502
+
+
+# ==========================================
+# AUDIO TRANSCRIPTION ROUTE
+# ==========================================
+
+@ai_bp.route("/ai/transcribe", methods=["POST"])
+@limiter.limit("5 per minute")
+def transcribe_audio():
+    """Transcribe a browser-recorded audio clip with Gemini."""
+
+    if request.content_length and request.content_length > 12 * 1024 * 1024:
+        return jsonify({
+            "error": "The recording is too large. Please record a shorter message."
+        }), 413
+
+    audio_file = request.files.get("audio")
+
+    if audio_file is None:
+        return jsonify({
+            "error": "No audio recording was received."
+        }), 400
+
+    audio_bytes = audio_file.read()
+
+    if not audio_bytes:
+        return jsonify({
+            "error": "The recording is empty. Please try again."
+        }), 400
+
+    if len(audio_bytes) > 10 * 1024 * 1024:
+        return jsonify({
+            "error": "The recording is too large. Please record a shorter message."
+        }), 413
+
+    mime_type = (audio_file.mimetype or "").split(";")[0].strip().lower()
+
+    allowed_audio_types = {
+        "audio/webm",
+        "audio/ogg",
+        "audio/mp4",
+        "audio/mpeg",
+        "audio/wav",
+        "audio/x-wav",
+    }
+
+    if mime_type not in allowed_audio_types:
+        return jsonify({
+            "error": "This audio format is not supported. Please try recording again in Chrome."
+        }), 415
+
+    api_key = current_app.config.get("GEMINI_API_KEY")
+
+    if not api_key:
+        logger.error("Gemini API key is missing.")
+        return jsonify({
+            "error": "The transcription service is not configured."
+        }), 503
+
+    model = current_app.config.get(
+        "GEMINI_MODEL",
+        "gemini-3.5-flash-lite"
+    )
+
+    try:
+        client = get_gemini_client(api_key)
+
+        audio_part = types.Part.from_bytes(
+            data=audio_bytes,
+            mime_type=mime_type
+        )
+
+        response = client.models.generate_content(
+            model=model,
+            contents=[
+                "Transcribe the spoken words in this audio accurately. "
+                "Return only the transcription. Do not answer the speaker, "
+                "summarize, translate, or add commentary. Preserve the "
+                "language spoken by the user.",
+                audio_part,
+            ],
+            config=types.GenerateContentConfig(
+                temperature=0,
+                max_output_tokens=1000
+            )
+        )
+
+        transcript = (response.text or "").strip()
+
+        if not transcript:
+            return jsonify({
+                "error": "No speech could be recognised. Please try speaking more clearly."
+            }), 422
+
+        if len(transcript) > 5000:
+            transcript = transcript[:5000]
+
+        return jsonify({
+            "transcript": transcript
+        }), 200
+
+    except Exception:
+        logger.exception("SAMTECH AI audio transcription failed.")
+        return jsonify({
+            "error": "The recording could not be transcribed. Please try again."
+        }), 502

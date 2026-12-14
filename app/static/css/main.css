@@ -3680,3 +3680,51 @@ th {
         font-size: 10px !important;
     }
 }
+
+/* =========================================
+   SAMTECH AI MICROPHONE RECORDING STATUS
+========================================= */
+
+.samtech-ai-voice-status {
+    display: block;
+    min-height: 18px;
+    padding: 5px 12px;
+    background: #f8faff;
+    color: #52647c;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Microphone recording button */
+
+#samtech-ai-voice {
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+/* Active recording state */
+
+#samtech-ai-voice.is-listening,
+#samtech-ai-voice.listening {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border: 1px solid #b91c1c !important;
+    animation: samtech-recording-pulse 1.2s infinite;
+}
+
+/* Recording animation */
+
+@keyframes samtech-recording-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45);
+    }
+
+    70% {
+        box-shadow: 0 0 0 7px rgba(220, 38, 38, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+    }
+}
