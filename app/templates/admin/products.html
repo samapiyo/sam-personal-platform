@@ -52,10 +52,14 @@
                     <input
                         name="price"
                         type="number"
-                        step="0.01"
-                        min="0"
+                        step="1"
+                        min="1"
+                        placeholder="e.g. 5000"
                         required
                     >
+                    <small>
+                        Enter a positive whole-shilling amount. Decimals are not accepted.
+                    </small>
                 </label>
 
                 <label>
@@ -147,7 +151,7 @@
                         </strong>
 
                         <small>
-                            KSh {{ '%.2f'|format(product.price) }}
+                            KSh {{ '{:,.0f}'.format(product.price) }}
                             &middot;
                             Stock {{ product.stock }}
                         </small>

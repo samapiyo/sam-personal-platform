@@ -1,7 +1,7 @@
 import base64
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 import requests
 from flask import current_app
@@ -94,7 +94,38 @@ def normalize_phone(phone):
     )
 
 
+def validate_mpesa_amount(amount):
+    """
+    Accept only positive, finite, whole-shilling amounts.
+    Return the validated amount as an integer.
+    """
+
+    try:
+        value = Decimal(str(amount))
+    except (InvalidOperation, TypeError, ValueError):
+        raise ValueError(
+            "Invalid payment amount. Enter a whole-shilling amount."
+        )
+
+    if (
+        not value.is_finite()
+        or value <= 0
+        or value != value.to_integral_value()
+    ):
+        raise ValueError(
+            "M-Pesa payments must be positive whole-shilling amounts. "
+            "Decimal amounts are not accepted."
+        )
+
+    return int(value)
+
+
 def initiate_stk_push(order_id, amount, phone, callback_url):
+
+    # Validate before making any network requests.
+    validated_amount = validate_mpesa_amount(amount)
+
+    normalized_phone = normalize_phone(phone)
 
     token = get_access_token()
     timestamp = _timestamp()
@@ -112,8 +143,6 @@ def initiate_stk_push(order_id, amount, phone, callback_url):
         "CustomerBuyGoodsOnline"
     )
 
-    normalized_phone = normalize_phone(phone)
-
     if not shortcode or not till_number:
         raise RuntimeError(
             "M-Pesa Business Shortcode and Till Number are required."
@@ -129,7 +158,7 @@ def initiate_stk_push(order_id, amount, phone, callback_url):
         "Password": stk_password(timestamp),
         "Timestamp": timestamp,
         "TransactionType": transaction_type,
-        "Amount": int(Decimal(str(amount))),
+        "Amount": validated_amount,
         "PartyA": normalized_phone,
         "PartyB": till_number,
         "PhoneNumber": normalized_phone,

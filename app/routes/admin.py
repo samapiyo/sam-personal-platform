@@ -53,6 +53,31 @@ def admin_required(view):
 
     return wrapped
 
+
+# =========================================
+# PRODUCT PRICE VALIDATION
+# =========================================
+
+def valid_product_price(price):
+    """
+    Accept only positive whole-shilling product prices.
+
+    Examples:
+        500       Accepted
+        5000      Accepted
+        500.00    Accepted
+        500.50    Rejected
+        0         Rejected
+        -500      Rejected
+    """
+
+    return (
+        price.is_finite()
+        and price > 0
+        and price == price.to_integral_value()
+    )
+
+
 # =========================================
 # PRODUCT IMAGE UPLOAD SECURITY
 # =========================================
@@ -233,7 +258,6 @@ def save_product_image(image):
 # =========================================
 # DASHBOARD
 # =========================================
-
 
 @admin_bp.route("/")
 @admin_required
@@ -674,6 +698,56 @@ def products():
         ).strip() or "General"
 
         # ---------------------------------
+        # PRICE AND STOCK VALIDATION
+        # ---------------------------------
+
+        try:
+
+            price = Decimal(
+                request.form.get(
+                    "price",
+                    "",
+                ).strip()
+            )
+
+            stock = int(
+                request.form.get(
+                    "stock",
+                    "0",
+                )
+            )
+
+        except (
+            InvalidOperation,
+            ValueError,
+        ):
+
+            flash(
+                "Enter a valid whole-shilling price and stock quantity.",
+                "error",
+            )
+
+            return redirect(
+                url_for("admin.products")
+            )
+
+        if (
+            not name
+            or not valid_product_price(price)
+            or stock < 0
+        ):
+
+            flash(
+                "Enter a product name, a positive whole-shilling price, "
+                "and valid non-negative stock.",
+                "error",
+            )
+
+            return redirect(
+                url_for("admin.products")
+            )
+
+        # ---------------------------------
         # IMAGE UPLOAD
         # ---------------------------------
 
@@ -701,6 +775,7 @@ def products():
                 )
 
             if image_url is False:
+
                 flash(
                     "Image upload failed. Please try again.",
                     "error",
@@ -709,59 +784,6 @@ def products():
                 return redirect(
                     url_for("admin.products")
                 )
-
-        # ---------------------------------
-        # PRICE AND STOCK
-        # ---------------------------------
-
-        try:
-
-            price = Decimal(
-                request.form.get(
-                    "price",
-                    "0",
-                )
-            )
-
-            stock = int(
-                request.form.get(
-                    "stock",
-                    "0",
-                )
-            )
-
-        except (
-            InvalidOperation,
-            ValueError,
-        ):
-
-            flash(
-                "Price and stock must contain valid numbers.",
-                "error",
-            )
-
-            return redirect(
-                url_for("admin.products")
-            )
-
-        # ---------------------------------
-        # VALIDATE PRODUCT
-        # ---------------------------------
-
-        if (
-            not name
-            or price < 0
-            or stock < 0
-        ):
-
-            flash(
-                "Enter a product name and valid non-negative price/stock.",
-                "error",
-            )
-
-            return redirect(
-                url_for("admin.products")
-            )
 
         # ---------------------------------
         # CREATE PRODUCT
@@ -836,13 +858,17 @@ def edit_product(product_id):
             "General",
         ).strip() or "General"
 
+        # ---------------------------------
+        # PRICE AND STOCK VALIDATION
+        # ---------------------------------
+
         try:
 
             price = Decimal(
                 request.form.get(
                     "price",
-                    "0",
-                )
+                    "",
+                ).strip()
             )
 
             stock = int(
@@ -858,7 +884,7 @@ def edit_product(product_id):
         ):
 
             flash(
-                "Price and stock must contain valid numbers.",
+                "Enter a valid whole-shilling price and stock quantity.",
                 "error",
             )
 
@@ -871,12 +897,13 @@ def edit_product(product_id):
 
         if (
             not name
-            or price < 0
+            or not valid_product_price(price)
             or stock < 0
         ):
 
             flash(
-                "Enter a product name and valid non-negative price/stock.",
+                "Enter a product name, a positive whole-shilling price, "
+                "and valid non-negative stock.",
                 "error",
             )
 
@@ -886,6 +913,10 @@ def edit_product(product_id):
                     product_id=product.id,
                 )
             )
+
+        # ---------------------------------
+        # UPDATE PRODUCT
+        # ---------------------------------
 
         product.name = name
         product.description = description
@@ -1206,9 +1237,7 @@ def support_status(ticket_id):
             path=f"/admin/support/{ticket.id}",
         )
 
-        db.session.add(
-            activity
-        )
+        db.session.add(activity)
 
     db.session.commit()
 

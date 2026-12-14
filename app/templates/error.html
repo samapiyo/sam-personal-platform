@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | SAMTECH SOLUTIONS{% endblock %}
+
+{% block content %}
+
+<section class="error-page">
+
+    <div class="error-container">
+
+        <div class="error-code">
+            {{ status_code }}
+        </div>
+
+        <h1>{{ title }}</h1>
+
+        <p>{{ message }}</p>
+
+        <div class="error-actions">
+
+            <a href="{{ url_for('main.home') }}"
+               class="error-home-button">
+                Return Home
+            </a>
+
+            <a href="{{ url_for('main.support') }}"
+               class="error-support-button">
+                Contact Support
+            </a>
+
+        </div>
+
+        <small>
+            SAMTECH SOLUTIONS | Technology you can trust.
+        </small>
+
+    </div>
+
+</section>
+
+<style>
+
+.error-page {
+    min-height: 55vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 20px;
+}
+
+.error-container {
+    width: 100%;
+    max-width: 650px;
+    padding: 45px 25px;
+    text-align: center;
+    border-radius: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.error-code {
+    font-size: clamp(65px, 12vw, 110px);
+    font-weight: 800;
+    color: #2563eb;
+    line-height: 1;
+}
+
+.error-container h1 {
+    margin: 20px 0 12px;
+    color: #172554;
+}
+
+.error-container p {
+    color: #475569;
+    line-height: 1.7;
+}
+
+.error-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 28px 0;
+}
+
+.error-actions a {
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.error-home-button {
+    background: #2563eb;
+    color: white;
+}
+
+.error-support-button {
+    background: #e2e8f0;
+    color: #172554;
+}
+
+.error-container small {
+    display: block;
+    margin-top: 25px;
+    color: #64748b;
+}
+
+@media (max-width: 480px) {
+
+    .error-container {
+        padding: 35px 18px;
+    }
+
+    .error-actions {
+        flex-direction: column;
+    }
+
+    .error-actions a {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+}
+
+</style>
+
+{% endblock %}

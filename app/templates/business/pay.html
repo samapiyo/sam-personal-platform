@@ -1,18 +1,263 @@
 {% extends "base.html" %}
+
 {% block title %}Pay for Order #{{ order.id }}{% endblock %}
+
 {% block content %}
+
 <div class="container">
-  <h1>Pay for Order #{{ order.id }}</h1>
-  <p>Total: <strong>KSh {{ "%.2f"|format(order.total) }}</strong></p>
-  <p>Enter the Safaricom M-Pesa number that should receive the payment prompt.</p>
-  <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label for="phone">M-Pesa phone number</label>
-    <input id="phone" name="phone" type="tel" placeholder="0712345678" required>
-    <button type="submit" class="mpesa-button">
-    <span class="mpesa-icon">💳</span>
-    <span>Send M-Pesa Prompt</span>
-</button>
-  </form>
+
+    <div class="payment-container">
+
+        <div class="payment-header">
+            <h1>M-Pesa Payment</h1>
+            <p>Complete your order securely using Safaricom M-Pesa.</p>
+        </div>
+
+        <div class="payment-summary">
+
+            <h3>Order Summary</h3>
+
+            <div class="payment-row">
+                <span>Order Number</span>
+                <strong>#{{ order.id }}</strong>
+            </div>
+
+            <div class="payment-row">
+                <span>Payment Amount</span>
+                <strong class="payment-amount">
+                    KSh {{ "%.2f"|format(order.total) }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="payment-instructions">
+
+            <h3>Payment Instructions</h3>
+
+            <ol>
+                <li>Enter your registered M-Pesa phone number.</li>
+                <li>Tap the payment button below.</li>
+                <li>Wait for the M-Pesa prompt on your phone.</li>
+                <li>Enter your M-Pesa PIN to authorize payment.</li>
+                <li>Wait for payment confirmation.</li>
+            </ol>
+
+        </div>
+
+        <form
+            method="POST"
+            id="mpesaPaymentForm"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <div class="form-group">
+
+                <label for="phone">
+                    M-Pesa Phone Number
+                </label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="0712345678"
+                    autocomplete="tel"
+                    inputmode="tel"
+                    pattern="[0-9+\s]{9,15}"
+                    maxlength="15"
+                    required
+                >
+
+                <small>
+                    Example: 0712345678 or 254712345678
+                </small>
+
+            </div>
+
+            <button
+                type="submit"
+                class="mpesa-button"
+                id="mpesaSubmitButton"
+            >
+
+                <span class="mpesa-icon">💳</span>
+
+                <span id="mpesaButtonText">
+                    Send M-Pesa Prompt
+                </span>
+
+            </button>
+
+        </form>
+
+        <div class="payment-security">
+
+            <p>
+                Your payment is processed through Safaricom M-Pesa.
+                Never share your M-Pesa PIN with anyone.
+            </p>
+
+        </div>
+
+    </div>
+
 </div>
+
+<style>
+
+.payment-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background: var(--card-bg, #ffffff);
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.payment-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.payment-header h1 {
+    margin-bottom: 10px;
+}
+
+.payment-summary {
+    padding: 20px;
+    border-radius: 12px;
+    background: rgba(0, 128, 0, 0.06);
+    margin-bottom: 25px;
+}
+
+.payment-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.payment-amount {
+    font-size: 20px;
+    color: #16833b;
+}
+
+.payment-instructions {
+    margin-bottom: 25px;
+}
+
+.payment-instructions li {
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 8px;
+    opacity: 0.7;
+}
+
+.mpesa-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 9px;
+    background: #16833b;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.mpesa-button:hover {
+    background: #11682e;
+}
+
+.mpesa-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.payment-security {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.75;
+}
+
+@media (max-width: 600px) {
+    .payment-container {
+        margin: 20px 10px;
+        padding: 20px;
+    }
+}
+
+</style>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("mpesaPaymentForm");
+    const button = document.getElementById("mpesaSubmitButton");
+    const buttonText = document.getElementById("mpesaButtonText");
+
+    if (!form || !button || !buttonText) {
+        return;
+    }
+
+    let submitted = false;
+
+    form.addEventListener("submit", function (event) {
+
+        if (submitted) {
+            event.preventDefault();
+            return;
+        }
+
+        if (!form.checkValidity()) {
+            return;
+        }
+
+        submitted = true;
+
+        button.disabled = true;
+
+        buttonText.textContent = "Sending Payment Request...";
+
+    });
+
+});
+
+</script>
+
 {% endblock %}

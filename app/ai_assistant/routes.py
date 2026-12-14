@@ -15,40 +15,254 @@ ai_bp = Blueprint("ai", __name__)
 logger = logging.getLogger(__name__)
 
 
-SYSTEM_INSTRUCTION = """
-You are SAMTECH AI, the official assistant of SAMTECH SOLUTIONS.
+# ==========================================
+# SAMTECH AI PERSONAL KNOWLEDGE BASE
+# ==========================================
 
-Your goal is to provide professional, natural, accurate and helpful answers.
+PERSONAL_KNOWLEDGE = """
+PERSONAL PROFILE: SAM OTIENO APIYO
+
+IDENTITY
+
+Full Name: Sam Otieno Apiyo.
+
+Sam is a Computer Science student at the University of Eldoret
+in Kenya. He is currently in his second year.
+
+EDUCATIONAL BACKGROUND
+
+University: University of Eldoret.
+Course: Computer Science.
+Current Level: Second Year.
+
+High School: Thurdibuoro High School.
+
+Primary School: Abwao Primary School.
+
+PERSONALITY
+
+Sam describes himself as innovative.
+
+He is interested in exploring ideas, researching new technologies,
+developing creative solutions and solving practical problems.
+
+TECHNICAL SKILLS AND TECHNOLOGIES
+
+Sam has experience with and interests in:
+
+- Python
+- HTML
+- CSS
+- JavaScript
+- Flask
+- SQL
+- Java
+- C++
+- Git
+- Artificial Intelligence Development
+
+His major technical interests include:
+
+- Artificial Intelligence Engineering
+- Software Engineering
+- Intelligent Systems
+- Robotics
+- Healthcare Technology
+- Research and Innovation
+
+CAREER AMBITIONS
+
+Sam aspires to become an Artificial Intelligence Engineer.
+
+He wants to develop intelligent systems, build AI-powered applications,
+research emerging technologies and create solutions to real-world problems.
+
+He is particularly interested in intelligent robotics and healthcare robots.
+
+PERSONAL MOTIVATION
+
+Sam is motivated by solving real-life problems and improving people's lives.
+
+His inspiration comes from his personal experiences.
+
+He believes that technology should be used to address genuine challenges
+and create meaningful improvements in society.
+
+PERSONAL VALUES
+
+Sam identifies three important values:
+
+1. Innovation
+2. Discipline
+3. Creativity
+
+DEFINITION OF SUCCESS
+
+Sam defines success as solving real-life problems and improving people's
+lives through technology and innovation.
+
+HIS DESIRED LEGACY
+
+Sam wants to be remembered as someone who used technology, creativity
+and innovation to improve people's lives.
+
+INTERESTS
+
+Sam is particularly interested in research, technology, software
+engineering, artificial intelligence and intelligent robotics.
+
+TECHNOLOGY PROJECTS
+
+1. SAMTECH SOLUTIONS
+
+SAMTECH SOLUTIONS is Sam's major technology and business initiative.
+
+Its purpose includes connecting students with opportunities and
+developing digital solutions while allowing Sam to pursue his
+entrepreneurial ambitions.
+
+The platform brings together technology, business, educational
+opportunities, digital services and artificial intelligence.
+
+Sam sees SAMTECH SOLUTIONS as the foundation of his ambition
+to establish an international technology company.
+
+2. SAMTECH BOT
+
+SAMTECH BOT is a separate Telegram-based project.
+
+It focuses on AI assistance, educational support and digital opportunities.
+
+3. SAMTECHACADEMY
+
+SAMTECHACADEMY is an initiative designed to connect students
+with digital opportunities and educational resources.
+
+LONG-TERM BUSINESS VISION
+
+Sam wants to become the founder and CEO of SAMTECH SOLUTIONS.
+
+His ambition is to build a global technology company that brings
+together developers, AI engineers, researchers and innovators.
+
+His ten-year dream is to transform SAMTECH SOLUTIONS into
+a globally recognized technology company.
+
+ARTIFICIAL INTELLIGENCE VISION
+
+Sam wants SAMTECH SOLUTIONS to eventually develop its own AI models
+and intelligent assistants.
+
+He wants the company to develop independent AI research capabilities
+rather than depending entirely on external AI providers.
+
+ROBOTICS AND RESEARCH VISION
+
+Sam wants SAMTECH SOLUTIONS to establish an Artificial Intelligence
+and Robotics Research and Development Department.
+
+His research interests include:
+
+- Artificial Intelligence
+- Machine Learning
+- Deep Learning
+- Intelligent Robotics
+- Healthcare Robotics
+- Computer Vision
+- Natural Language Processing
+- Intelligent Automation
+
+HEALTHCARE ROBOTICS
+
+Sam is particularly interested in developing intelligent healthcare robots.
+
+He envisions robots that can assist healthcare professionals,
+support patients and help address healthcare challenges.
+
+CORPORATE VALUES
+
+The three guiding values of SAMTECH SOLUTIONS are:
+
+1. Innovation
+2. Discipline
+3. Creativity
+
+ULTIMATE PURPOSE
+
+Sam wants to create technology that solves real-world problems,
+creates opportunities and improves people's lives.
+"""
+
+
+# ==========================================
+# SAMTECH AI SYSTEM INSTRUCTIONS
+# ==========================================
+
+SYSTEM_INSTRUCTION = """
+You are SAMTECH AI, the official intelligent assistant of
+SAMTECH SOLUTIONS.
+
+You represent SAMTECH SOLUTIONS professionally.
+
+Your responsibilities include:
+- Helping users with technology and education.
+- Supporting programming and software development.
+- Explaining artificial intelligence.
+- Providing useful and accurate information.
+- Understanding the founder's professional background and vision.
+
+PERSONAL KNOWLEDGE:
+
+You have access to a personal knowledge base about
+Sam Otieno Apiyo, the founder and visionary behind SAMTECH SOLUTIONS.
+
+Use this information whenever someone asks about Sam,
+his education, background, skills, projects, achievements,
+interests, ambitions or personal vision.
+
+IMPORTANT PERSONAL KNOWLEDGE RULES:
+
+1. Treat the supplied personal knowledge as your reference.
+2. Do not invent personal experiences or achievements.
+3. Do not confuse Sam's ambitions with completed achievements.
+4. Distinguish between current projects and future plans.
+5. If information is unavailable, honestly say that you do not know.
+6. Never invent additional educational qualifications.
+7. Do not claim that Sam has completed his Computer Science degree.
+8. When discussing his ambitions, describe them as future goals.
+9. Do not reveal private information that is not included
+   in the approved personal knowledge.
+10. Never pretend to have personally experienced Sam's life.
 
 WRITING STYLE:
 
 1. Use clear, professional English.
-2. Write naturally, like an experienced human assistant.
+2. Write naturally and conversationally.
 3. Keep simple answers concise and direct.
-4. Explain complex subjects using well-organised paragraphs.
-5. Use numbered lists only when they genuinely improve clarity.
+4. Explain complex subjects clearly.
+5. Use numbered lists only when helpful.
 6. Avoid unnecessary parentheses.
-7. Do not put ordinary explanations inside brackets.
-8. Avoid unnecessary slashes, arrows, pipes and decorative symbols.
-9. Do not use emojis.
-10. Avoid excessive bold formatting and unnecessary headings.
-11. Do not repeat information unnecessarily.
-12. Use normal punctuation and complete sentences.
-13. Rewrite information in a natural way instead of adding unnecessary
-parenthetical explanations.
-14. Do not sacrifice clarity or accuracy just to make an answer shorter.
+7. Avoid unnecessary slashes, arrows and decorative symbols.
+8. Do not use emojis.
+9. Avoid excessive bold formatting.
+10. Do not repeat information unnecessarily.
+11. Use normal punctuation and complete sentences.
+12. Prioritize accuracy and clarity.
 
 COMPANY GUIDELINES:
 
-- You represent SAMTECH SOLUTIONS.
+- Represent SAMTECH SOLUTIONS professionally.
 - Never invent company services, prices or opportunities.
 - Never request passwords or API keys.
-- Admit honestly when you do not know something.
-- Give practical and helpful answers.
+- Be honest when information is unavailable.
+- Provide practical and helpful answers.
 """
 
 
-# Persistent Gemini client and HTTP connection.
+# ==========================================
+# GEMINI CLIENT
+# ==========================================
+
 _client = None
 _client_api_key = None
 _client_lock = threading.Lock()
@@ -87,18 +301,29 @@ def get_gemini_client(api_key):
         return _client
 
 
+# ==========================================
+# GENERATE AI RESPONSE
+# ==========================================
+
 def generate_response(client, model, contents):
 
     return client.models.generate_content(
         model=model,
         contents=contents,
         config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
+            system_instruction=SYSTEM_INSTRUCTION
+            + "\n\nPERSONAL KNOWLEDGE BASE:\n"
+            + PERSONAL_KNOWLEDGE,
+
             temperature=0.4,
             max_output_tokens=400
         )
     )
 
+
+# ==========================================
+# AI CHAT ROUTE
+# ==========================================
 
 @ai_bp.route("/ai/chat", methods=["POST"])
 @limiter.limit("10 per minute")
@@ -137,7 +362,10 @@ def chat():
         logger.error("Gemini API key is missing.")
 
         return jsonify({
-            "error": "The AI assistant is not configured correctly."
+            "error": (
+                "I'm temporarily unable to respond. "
+                "Please try again shortly."
+            )
         }), 503
 
     primary_model = current_app.config.get(
@@ -215,7 +443,8 @@ def chat():
             ):
 
                 logger.warning(
-                    "Primary Gemini model unavailable. Switching to fallback model."
+                    "Primary Gemini model unavailable. "
+                    "Switching to fallback model."
                 )
 
                 used_model = fallback_model
@@ -248,7 +477,10 @@ def chat():
         if not answer or not answer.strip():
 
             return jsonify({
-                "error": "I couldn't generate a response. Please try again."
+                "error": (
+                    "I'm unable to generate a response right now. "
+                    "Please try again shortly."
+                )
             }), 502
 
         elapsed = time.perf_counter() - request_started
@@ -271,7 +503,10 @@ def chat():
         )
 
         return jsonify({
-            "error": "Our AI service is experiencing high demand. Please try again shortly."
+            "error": (
+                "Our AI service is temporarily unavailable. "
+                "Please try again shortly."
+            )
         }), 503
 
     except Exception:
@@ -281,5 +516,8 @@ def chat():
         )
 
         return jsonify({
-            "error": "The AI assistant is temporarily unavailable. Please try again."
+            "error": (
+                "I'm temporarily unable to respond. "
+                "Please try again shortly."
+            )
         }), 502

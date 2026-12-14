@@ -1,5 +1,4 @@
-
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from flask import (
     Blueprint,
@@ -27,6 +26,26 @@ business_bp = Blueprint(
 )
 
 
+def _whole_shilling_price(value):
+    """
+    Return a valid positive whole-shilling price as Decimal.
+    Return None when the price is invalid.
+    """
+    try:
+        price = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+
+    if (
+        not price.is_finite()
+        or price <= 0
+        or price != price.to_integral_value()
+    ):
+        return None
+
+    return price
+
+
 def _cart():
     return session.get("cart", {})
 
@@ -47,7 +66,7 @@ def _cart_products():
     for key in cart:
         try:
             ids.append(int(key))
-        except ValueError:
+        except (ValueError, TypeError):
             continue
 
     products = (
@@ -85,10 +104,11 @@ def _cart_products():
 
         cleaned[str(product.id)] = quantity
 
-        subtotal = (
-            Decimal(str(product.price))
-            * quantity
-        )
+        try:
+            price = Decimal(str(product.price))
+            subtotal = price * quantity
+        except (InvalidOperation, TypeError, ValueError):
+            subtotal = Decimal("0.00")
 
         total += subtotal
 
@@ -212,7 +232,7 @@ def add_to_cart(product_id):
             1,
             int(request.form.get("quantity", "1")),
         )
-    except ValueError:
+    except (ValueError, TypeError):
         quantity = 1
 
     cart = _cart()
@@ -251,21 +271,22 @@ def cart():
             product_id = key[4:]
 
             try:
+                product_id_int = int(product_id)
                 quantity = int(value)
-            except ValueError:
-                quantity = 0
+            except (ValueError, TypeError):
+                continue
 
             if quantity > 0:
                 product = (
                     Product.query
                     .filter_by(
-                        id=int(product_id),
+                        id=product_id_int,
                         is_active=True,
                     )
                     .first()
                 )
 
-                if product:
+                if product and product.stock > 0:
                     cart_data[product_id] = min(
                         quantity,
                         product.stock,
@@ -329,11 +350,19 @@ def checkout():
 
     if request.method == "POST":
 
-        # Re-check stock immediately before creating the order.
+        # Fetch fresh product records and recheck prices and stock.
+        # No order or stock changes happen before all checks pass.
+        verified_items = []
+        verified_total = Decimal("0")
+
         for item in items:
-            product = db.session.get(
-                Product,
-                item["product"].id,
+
+            product = (
+                Product.query
+                .filter_by(id=item["product"].id)
+                .with_for_update()
+                .populate_existing()
+                .first()
             )
 
             if (
@@ -352,9 +381,51 @@ def checkout():
                     url_for("business.cart")
                 )
 
+            price = _whole_shilling_price(
+                product.price
+            )
+
+            if price is None:
+                flash(
+                    f"{product.name} has an invalid price. "
+                    "Only positive whole-shilling prices are "
+                    "accepted. Please contact the store administrator.",
+                    "error",
+                )
+
+                return redirect(
+                    url_for("business.cart")
+                )
+
+            quantity = item["quantity"]
+
+            subtotal = price * quantity
+            verified_total += subtotal
+
+            verified_items.append(
+                {
+                    "product": product,
+                    "quantity": quantity,
+                    "price": price,
+                }
+            )
+
+        # Validate the final order total as well.
+        if _whole_shilling_price(verified_total) is None:
+            flash(
+                "The order total is invalid. "
+                "Please review your cart or contact support.",
+                "error",
+            )
+
+            return redirect(
+                url_for("business.cart")
+            )
+
+        # All validation has passed. Create the order.
         order = Order(
             user_id=current_user.id,
-            total=total,
+            total=verified_total,
             payment_status="unpaid",
             order_status="pending",
         )
@@ -362,11 +433,9 @@ def checkout():
         db.session.add(order)
         db.session.flush()
 
-        for item in items:
-            product = db.session.get(
-                Product,
-                item["product"].id,
-            )
+        # Reduce stock and create order items using verified prices.
+        for item in verified_items:
+            product = item["product"]
 
             product.stock -= item["quantity"]
 
@@ -375,7 +444,7 @@ def checkout():
                     order_id=order.id,
                     product_id=product.id,
                     quantity=item["quantity"],
-                    price=product.price,
+                    price=item["price"],
                 )
             )
 
@@ -416,6 +485,7 @@ def checkout():
 )
 @login_required
 def pay_order(order_id):
+
     order = (
         Order.query
         .filter_by(
@@ -444,16 +514,193 @@ def pay_order(order_id):
         .first()
     )
 
+    # A pending or initiating request must not be submitted again.
+    if payment and payment.status in (
+        "pending",
+        "initiating",
+    ):
+        return redirect(
+            url_for(
+                "business.payment_pending",
+                order_id=order.id,
+            )
+        )
+
     if request.method == "POST":
-        phone = request.form.get(
-            "phone",
-            "",
-        ).strip()
 
         try:
-            normalized = normalize_phone(phone)
+            phone = normalize_phone(
+                request.form.get("phone", "")
+            )
+
+            callback_url = current_app.config.get(
+                "MPESA_CALLBACK_URL",
+                "",
+            ).strip()
+
+            if not callback_url:
+                flash(
+                    "M-Pesa is temporarily unavailable. "
+                    "Please contact support.",
+                    "error",
+                )
+
+                return render_template(
+                    "business/pay.html",
+                    order=order,
+                    payment=payment,
+                )
+
+            # Validate the order amount before requesting payment.
+            amount = _whole_shilling_price(order.total)
+
+            if amount is None:
+                flash(
+                    "This order has an invalid payment amount. "
+                    "Please contact support.",
+                    "error",
+                )
+
+                return render_template(
+                    "business/pay.html",
+                    order=order,
+                    payment=payment,
+                )
+
+            # Save the payment attempt before contacting Safaricom.
+            if payment is None:
+                payment = MpesaPayment(
+                    order_id=order.id,
+                    phone_number=phone,
+                    amount=amount,
+                    status="initiating",
+                )
+
+                db.session.add(payment)
+
+            else:
+                payment.phone_number = phone
+                payment.amount = amount
+                payment.status = "initiating"
+
+                payment.merchant_request_id = None
+                payment.checkout_request_id = None
+                payment.mpesa_receipt = None
+                payment.result_code = None
+                payment.result_description = None
+                payment.transaction_date = None
+
+            order.payment_status = "pending"
+
+            db.session.commit()
+
+            # Send the STK Push only after recording the attempt.
+            data, normalized = initiate_stk_push(
+                order.id,
+                amount,
+                phone,
+                callback_url,
+            )
+
+            response_code = str(
+                data.get("ResponseCode", "")
+            )
+
+            # Safaricom explicitly rejected the request.
+            if response_code != "0":
+
+                payment.status = "failed"
+
+                payment.result_code = (
+                    response_code[:20]
+                    if response_code
+                    else None
+                )
+
+                payment.result_description = str(
+                    data.get(
+                        "ResponseDescription",
+                        "Safaricom rejected the payment request.",
+                    )
+                )[:255]
+
+                order.payment_status = "failed"
+
+                db.session.commit()
+
+                flash(
+                    "Safaricom could not start the payment. "
+                    "Please try again.",
+                    "error",
+                )
+
+                return redirect(
+                    url_for(
+                        "business.pay_order",
+                        order_id=order.id,
+                    )
+                )
+
+            checkout_request_id = data.get(
+                "CheckoutRequestID"
+            )
+
+            if not checkout_request_id:
+
+                # The request may have reached Safaricom.
+                # Keep it pending to prevent duplicate payments.
+                payment.status = "pending"
+
+                payment.result_description = (
+                    "The payment request was submitted, but "
+                    "its reference could not be confirmed. "
+                    "Please wait or contact support. "
+                    "Do not submit another payment."
+                )
+
+                db.session.commit()
+
+                return redirect(
+                    url_for(
+                        "business.payment_pending",
+                        order_id=order.id,
+                    )
+                )
+
+            payment.phone_number = normalized
+
+            payment.checkout_request_id = (
+                checkout_request_id
+            )
+
+            payment.merchant_request_id = (
+                data.get("MerchantRequestID")
+            )
+
+            payment.status = "pending"
+
+            payment.result_description = str(
+                data.get(
+                    "CustomerMessage",
+                    data.get(
+                        "ResponseDescription",
+                        "Payment request sent to Safaricom.",
+                    ),
+                )
+            )[:255]
+
+            db.session.commit()
+
+            return redirect(
+                url_for(
+                    "business.payment_pending",
+                    order_id=order.id,
+                )
+            )
 
         except ValueError as exc:
+            db.session.rollback()
+
             flash(
                 str(exc),
                 "error",
@@ -465,96 +712,52 @@ def pay_order(order_id):
                 payment=payment,
             )
 
-        callback_url = current_app.config.get(
-            "MPESA_CALLBACK_URL",
-            "",
-        ).strip()
+        except Exception:
 
-        if not callback_url:
-            flash(
-                "M-Pesa is not configured yet. "
-                "Set MPESA_CALLBACK_URL in your environment.",
-                "error",
-            )
-
-            return render_template(
-                "business/pay.html",
-                order=order,
-                payment=payment,
-            )
-
-        try:
-            data, normalized = initiate_stk_push(
+            current_app.logger.exception(
+                "M-Pesa initiation could not be confirmed "
+                "for order %s",
                 order.id,
-                order.total,
-                normalized,
-                callback_url,
             )
 
-            if data.get("ResponseCode") != "0":
-                raise RuntimeError(
-                    data.get("ResponseDescription")
-                    or "Daraja rejected the STK Push request."
+            db.session.rollback()
+
+            # A network error does not prove Safaricom rejected
+            # the request. Keep it pending to avoid a duplicate charge.
+            payment = (
+                MpesaPayment.query
+                .filter_by(order_id=order.id)
+                .first()
+            )
+
+            if payment:
+                payment.status = "pending"
+
+                payment.result_description = (
+                    "We could not confirm the payment request "
+                    "outcome. Please wait or contact support "
+                    "before trying again."
                 )
 
-            if payment is None:
-                payment = MpesaPayment(
-                    order_id=order.id,
-                    phone_number=normalized,
-                    amount=order.total,
-                )
+                order.payment_status = "pending"
 
-                db.session.add(payment)
+                try:
+                    db.session.commit()
 
-            payment.phone_number = normalized
-            payment.amount = order.total
-            payment.status = "pending"
+                except Exception:
+                    db.session.rollback()
 
-            payment.merchant_request_id = (
-                data.get("MerchantRequestID")
-            )
+                    current_app.logger.exception(
+                        "Could not save uncertain payment "
+                        "status for order %s",
+                        order.id,
+                    )
 
-            payment.checkout_request_id = (
-                data.get("CheckoutRequestID")
-            )
-
-            payment.result_code = None
-
-            payment.result_description = (
-                data.get("CustomerMessage")
-                or data.get("ResponseDescription")
-            )
-
-            order.payment_status = "pending"
-
-            db.session.commit()
-
-            # PRG pattern:
-            # Redirect to a GET page instead of rendering
-            # the pending page directly from this POST request.
             return redirect(
                 url_for(
                     "business.payment_pending",
                     order_id=order.id,
                 )
-            )
-
-        except Exception as exc:
-            db.session.rollback()
-
-            current_app.logger.exception(
-                "M-Pesa STK Push failed"
-            )
-
-            flash(
-                f"Could not start M-Pesa payment: {exc}",
-                "error",
-            )
-
-            return render_template(
-                "business/pay.html",
-                order=order,
-                payment=payment,
             )
 
     return render_template(
@@ -569,6 +772,7 @@ def pay_order(order_id):
 )
 @login_required
 def payment_pending(order_id):
+
     order = (
         Order.query
         .filter_by(
@@ -599,72 +803,108 @@ def payment_pending(order_id):
     )
 
 
-@business_bp.route("/payment-status/<int:order_id>", methods=["GET"])
+@business_bp.route(
+    "/payment-status/<int:order_id>",
+    methods=["GET"],
+)
 @login_required
 def payment_status(order_id):
+
     order = Order.query.get_or_404(order_id)
 
-    # Only allow the owner of the order to check its payment status.
     if order.user_id != current_user.id:
         abort(403)
 
     payment = (
         MpesaPayment.query
         .filter_by(order_id=order.id)
-        .order_by(MpesaPayment.id.desc())
         .first()
     )
 
     if payment is None:
+        safe_message = "Payment status is currently unavailable."
+
         return jsonify(
             {
                 "order_id": order.id,
                 "payment_status": order.payment_status or "unpaid",
                 "payment_status_detail": None,
                 "result_code": None,
-                "result_description": None,
+                "result_description": safe_message,
                 "paid": False,
                 "cancelled": False,
                 "failed": False,
                 "pending": False,
+                "status": None,
+                "message": safe_message,
             }
         )
 
     status = (payment.status or "").lower()
 
+    paid = (
+        order.payment_status == "paid"
+        or status == "paid"
+    )
+
+    cancelled = status == "cancelled"
+    failed = status == "failed"
+
+    pending = (
+        status in ("pending", "initiating")
+        and order.payment_status != "paid"
+    )
+
+    # Return customer-safe messages, never raw provider descriptions.
+    if paid:
+        safe_message = "Your payment has been received successfully."
+
+    elif cancelled:
+        safe_message = (
+            "You cancelled the payment request. "
+            "You can try again when ready."
+        )
+
+    elif failed:
+        safe_message = (
+            "Your payment was not completed. "
+            "Please try again or contact support."
+        )
+
+    elif str(payment.result_code) == "0":
+        safe_message = (
+            "Your payment was received but requires "
+            "additional verification. Please contact support."
+        )
+
+    elif pending:
+        safe_message = (
+            "Your payment request is being processed. "
+            "Please wait."
+        )
+
+    else:
+        safe_message = (
+            "Payment status is currently unavailable. "
+            "Please contact support if you need assistance."
+        )
+
     return jsonify(
         {
-            # Current API fields
             "order_id": order.id,
             "payment_status": order.payment_status or "unpaid",
             "payment_status_detail": status,
-            "result_code": payment.result_code,
-            "result_description": payment.result_description,
 
-            # Boolean compatibility fields
-            "paid": (
-                order.payment_status == "paid"
-                or status == "paid"
-            ),
-            "cancelled": (
-                status == "cancelled"
-            ),
-            "failed": (
-                status == "failed"
-            ),
-            "pending": (
-                status == "pending"
-                and order.payment_status != "paid"
-            ),
+            # Do not expose internal Safaricom result codes.
+            "result_code": None,
+            "result_description": safe_message,
 
-            # Useful compatibility aliases
+            "paid": paid,
+            "cancelled": cancelled,
+            "failed": failed,
+            "pending": pending,
             "status": status,
-            "message": (
-                payment.result_description
-                or status
-                or order.payment_status
-                or "Payment status unavailable."
-            ),
+            "message": safe_message,
         }
     )
 
@@ -672,12 +912,8 @@ def payment_status(order_id):
 @business_bp.post("/payment/callback")
 @csrf.exempt
 def mpesa_callback():
-    payload = request.get_json(silent=True) or {}
 
-    current_app.logger.warning(
-        "M-PESA CALLBACK RECEIVED: %s",
-        payload,
-    )
+    payload = request.get_json(silent=True) or {}
 
     callback = (
         payload
@@ -691,14 +927,13 @@ def mpesa_callback():
 
     result_code = callback.get("ResultCode")
 
-    result_description = callback.get(
-        "ResultDesc",
-        "",
-    )
+    result_description = str(
+        callback.get("ResultDesc", "")
+    )[:255]
 
     if not checkout_request_id:
         current_app.logger.warning(
-            "M-PESA CALLBACK HAS NO CHECKOUT REQUEST ID"
+            "M-Pesa callback received without checkout ID."
         )
 
         return jsonify(
@@ -718,8 +953,7 @@ def mpesa_callback():
 
     if not payment:
         current_app.logger.warning(
-            "UNKNOWN M-PESA CHECKOUT REQUEST ID: %s",
-            checkout_request_id,
+            "M-Pesa callback received for an unknown checkout ID."
         )
 
         return jsonify(
@@ -729,15 +963,20 @@ def mpesa_callback():
             }
         )
 
-    payment.result_code = (
-        str(result_code)
-        if result_code is not None
-        else None
-    )
+    # A confirmed successful payment must never be overwritten
+    # by a later duplicate or conflicting callback.
+    if payment.status == "paid":
+        current_app.logger.info(
+            "Duplicate callback ignored for paid order %s.",
+            payment.order_id,
+        )
 
-    payment.result_description = (
-        result_description
-    )
+        return jsonify(
+            {
+                "ResultCode": 0,
+                "ResultDesc": "Accepted",
+            }
+        )
 
     result_code_string = (
         str(result_code)
@@ -745,7 +984,15 @@ def mpesa_callback():
         else ""
     )
 
-    # SUCCESS
+    payment.result_code = (
+        result_code_string[:20]
+        if result_code_string
+        else None
+    )
+
+    payment.result_description = result_description
+
+    # SUCCESS CALLBACK
     if result_code_string == "0":
 
         metadata = (
@@ -760,30 +1007,116 @@ def mpesa_callback():
             if item.get("Name")
         }
 
+        receipt = values.get(
+            "MpesaReceiptNumber"
+        )
+
+        callback_amount = values.get("Amount")
+
+        # A successful callback must include a receipt and amount.
+        if not receipt or callback_amount is None:
+
+            payment.result_description = (
+                "Safaricom reported success, but the receipt "
+                "or payment amount could not be verified. "
+                "Manual verification is required."
+            )
+
+            current_app.logger.error(
+                "M-Pesa success callback missing verification "
+                "details for order %s.",
+                payment.order_id,
+            )
+
+            db.session.commit()
+
+            return jsonify(
+                {
+                    "ResultCode": 0,
+                    "ResultDesc": "Accepted",
+                }
+            )
+
+        try:
+            received_amount = Decimal(
+                str(callback_amount)
+            )
+
+            expected_amount = Decimal(
+                str(payment.order.total)
+            )
+
+            recorded_amount = Decimal(
+                str(payment.amount)
+            )
+
+        except (InvalidOperation, TypeError, ValueError):
+
+            current_app.logger.error(
+                "Invalid M-Pesa amount metadata for order %s.",
+                payment.order_id,
+            )
+
+            payment.result_description = (
+                "Payment amount could not be verified. "
+                "Manual verification is required."
+            )
+
+            db.session.commit()
+
+            return jsonify(
+                {
+                    "ResultCode": 0,
+                    "ResultDesc": "Accepted",
+                }
+            )
+
+        if (
+            received_amount != expected_amount
+            or received_amount != recorded_amount
+        ):
+
+            current_app.logger.error(
+                "M-Pesa amount mismatch for order %s.",
+                payment.order_id,
+            )
+
+            payment.result_description = (
+                "Payment amount does not match the order total. "
+                "Manual verification is required."
+            )
+
+            db.session.commit()
+
+            return jsonify(
+                {
+                    "ResultCode": 0,
+                    "ResultDesc": "Accepted",
+                }
+            )
+
+        # Only mark the order paid after verification.
         payment.status = "paid"
 
-        payment.mpesa_receipt = (
-            str(values.get("MpesaReceiptNumber"))
-            if values.get("MpesaReceiptNumber") is not None
-            else None
+        payment.mpesa_receipt = str(receipt)[:100]
+
+        transaction_date = values.get(
+            "TransactionDate"
         )
 
         payment.transaction_date = (
-            str(values.get("TransactionDate"))
-            if values.get("TransactionDate") is not None
+            str(transaction_date)[:30]
+            if transaction_date is not None
             else None
         )
 
-        payment.amount = (
-            values.get("Amount")
-            or payment.amount
-        )
+        payment.amount = received_amount
 
         payment.order.payment_status = "paid"
         payment.order.order_status = "processing"
 
         current_app.logger.info(
-            "M-PESA PAYMENT SUCCESSFUL: ORDER=%s",
+            "M-Pesa payment verified successfully for order %s.",
             payment.order_id,
         )
 
@@ -795,7 +1128,7 @@ def mpesa_callback():
         payment.order.payment_status = "failed"
 
         current_app.logger.info(
-            "M-PESA PAYMENT CANCELLED BY CUSTOMER: ORDER=%s",
+            "Customer cancelled M-Pesa payment for order %s.",
             payment.order_id,
         )
 
@@ -807,10 +1140,9 @@ def mpesa_callback():
         payment.order.payment_status = "failed"
 
         current_app.logger.warning(
-            "M-PESA PAYMENT FAILED: ORDER=%s CODE=%s DESCRIPTION=%s",
+            "M-Pesa payment failed for order %s. Result code: %s",
             payment.order_id,
             result_code_string,
-            result_description,
         )
 
     db.session.commit()
@@ -826,6 +1158,7 @@ def mpesa_callback():
 @business_bp.route("/orders")
 @login_required
 def orders():
+
     orders = (
         Order.query
         .filter_by(
@@ -848,6 +1181,7 @@ def orders():
 )
 @login_required
 def order_confirmation(order_id):
+
     order = (
         Order.query
         .filter_by(

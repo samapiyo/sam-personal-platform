@@ -34,6 +34,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const STORAGE_KEY = "samtech_ai_conversation_v1";
 
+    const FRIENDLY_ERROR =
+        "I'm temporarily unable to respond. Please try again shortly.";
+
     let history = [];
     let speechEnabled = false;
     let recognition = null;
@@ -45,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ========================================= */
 
     function setVoiceStatus(message) {
+
         if (voiceStatus) {
             voiceStatus.textContent = message;
         }
@@ -87,11 +91,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }));
 
         try {
+
             localStorage.setItem(
                 STORAGE_KEY,
                 JSON.stringify(conversation.slice(-30))
             );
+
         } catch (error) {
+
             console.warn("Could not save AI conversation.");
         }
     }
@@ -172,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 recognition.stop();
             } catch (error) {
-                console.warn("Could not stop microphone.", error);
+                console.warn("Could not stop microphone.");
             }
         }
     }
@@ -337,7 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return "Voice recognition was stopped.";
 
             default:
-                return "Speech recognition error: " + error;
+                return "Voice recognition is temporarily unavailable. Please try again.";
         }
     }
 
@@ -362,14 +369,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
-            /*
-             * IMPORTANT:
-             * Start recognition directly inside the user's
-             * button click event.
-             *
-             * Do not request getUserMedia first.
-             */
-
             recognition.start();
 
         } catch (error) {
@@ -385,16 +384,14 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
 
                 setVoiceStatus(
-                    "Could not start microphone: " +
-                    (error.message || error.name)
+                    "Could not start the microphone. Please try again."
                 );
 
+                console.error(
+                    "SAMTECH AI microphone start error:",
+                    error
+                );
             }
-
-            console.error(
-                "SAMTECH AI microphone start error:",
-                error
-            );
         }
     }
 
@@ -480,12 +477,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 recognitionErrorMessage(event.error)
             );
 
-            console.error(
-                "SAMTECH AI speech recognition error:",
-                event.error,
-                event.message || ""
+            console.warn(
+                "SAMTECH AI speech recognition encountered an error:",
+                event.error
             );
-
         };
 
         recognition.onnomatch = () => {
@@ -552,7 +547,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!csrfToken) {
 
             addMessage(
-                "Security token unavailable. Please refresh the page and try again.",
+                "Your session needs refreshing. Please reload the page and try again.",
                 "assistant"
             );
 
@@ -595,19 +590,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
             });
 
-            const data = await response.json();
+            let data = {};
+
+            try {
+                data = await response.json();
+            } catch (error) {
+                throw new Error("Invalid server response.");
+            }
+
+            if (
+                !response.ok ||
+                !data ||
+                typeof data.reply !== "string" ||
+                !data.reply.trim()
+            ) {
+                throw new Error("AI request failed.");
+            }
 
             typing.remove();
 
-            if (!response.ok) {
-
-                throw new Error(
-                    data.error ||
-                    "The assistant could not process your request."
-                );
-            }
-
-            addMessage(data.reply, "assistant");
+            addMessage(data.reply.trim(), "assistant");
 
             history.push({
                 role: "user",
@@ -616,20 +618,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
             history.push({
                 role: "model",
-                text: data.reply
+                text: data.reply.trim()
             });
 
             history = history.slice(-8);
 
-            speakResponse(data.reply);
+            speakResponse(data.reply.trim());
 
         } catch (error) {
 
             typing.remove();
 
+            console.error(
+                "SAMTECH AI request failed. Technical details are available in the server logs."
+            );
+
             addMessage(
-                error.message ||
-                "Sorry, something went wrong. Please try again.",
+                FRIENDLY_ERROR,
                 "assistant"
             );
 

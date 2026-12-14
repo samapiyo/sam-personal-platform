@@ -1,27 +1,30 @@
-﻿import os
+﻿from .extensions import db, login_manager, csrf, limiter
+from .config import Config
+from sqlalchemy import inspect, text
+from flask import Flask, render_template
+import os
+from pathlib import Path
+
 from dotenv import load_dotenv
 
-from flask import Flask
-from sqlalchemy import inspect, text
 
 # =========================================
 # LOAD ENVIRONMENT VARIABLES FIRST
 # =========================================
 
-PROJECT_ROOT = os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__))
-)
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-ENV_FILE = os.path.join(PROJECT_ROOT, ".env")
+ENV_FILE = PROJECT_ROOT / ".env"
 
 load_dotenv(
     dotenv_path=ENV_FILE,
-    override=True
+    override=False
 )
 
-# Import application modules AFTER loading .env
-from .config import Config
-from .extensions import db, login_manager, csrf, limiter
+
+# =========================================
+# IMPORT APPLICATION COMPONENTS
+# =========================================
 
 
 # =========================================
@@ -45,6 +48,7 @@ def ensure_admin():
     )
 
     if not admin_email or not admin_password:
+
         raise RuntimeError(
             "ADMIN_EMAIL and ADMIN_PASSWORD must be configured."
         )
@@ -119,8 +123,11 @@ def create_app():
             "strict-origin-when-cross-origin"
         )
 
+        # Allow microphone access on the same origin.
+        # Keep camera and geolocation disabled.
+
         response.headers["Permissions-Policy"] = (
-            "camera=(), microphone=(), geolocation=()"
+            "camera=(), microphone=(self), geolocation=()"
         )
 
         response.headers["X-XSS-Protection"] = "0"
@@ -130,6 +137,111 @@ def create_app():
         )
 
         return response
+
+    # =========================================
+    # GLOBAL CUSTOMER-FRIENDLY ERROR HANDLING
+    # =========================================
+
+    @app.errorhandler(400)
+    def bad_request(error):
+
+        return render_template(
+            "error.html",
+            status_code=400,
+            title="Request Could Not Be Processed",
+            message=(
+                "We couldn't process your request. "
+                "Please check your information and try again."
+            )
+        ), 400
+
+    @app.errorhandler(403)
+    def forbidden(error):
+
+        return render_template(
+            "error.html",
+            status_code=403,
+            title="Access Denied",
+            message=(
+                "You don't have permission to access this page. "
+                "Please return to the homepage or contact support."
+            )
+        ), 403
+
+    @app.errorhandler(404)
+    def page_not_found(error):
+
+        return render_template(
+            "error.html",
+            status_code=404,
+            title="Page Not Found",
+            message=(
+                "The page you're looking for may have been moved, "
+                "removed, or may no longer be available."
+            )
+        ), 404
+
+    @app.errorhandler(429)
+    def too_many_requests(error):
+
+        return render_template(
+            "error.html",
+            status_code=429,
+            title="Please Slow Down",
+            message=(
+                "You've made too many requests in a short time. "
+                "Please wait a moment before trying again."
+            )
+        ), 429
+
+    @app.errorhandler(500)
+    def internal_server_error(error):
+
+        original_error = getattr(
+            error,
+            "original_exception",
+            None
+        )
+
+        if original_error is not None:
+
+            app.logger.error(
+                "Unhandled application error: %s",
+                original_error,
+                exc_info=(
+                    type(original_error),
+                    original_error,
+                    original_error.__traceback__
+                )
+            )
+
+        else:
+
+            app.logger.error(
+                "An internal server error occurred."
+            )
+
+        # Roll back any failed database transaction.
+
+        try:
+
+            db.session.rollback()
+
+        except Exception:
+
+            app.logger.exception(
+                "Database rollback failed after server error."
+            )
+
+        return render_template(
+            "error.html",
+            status_code=500,
+            title="Temporary Server Problem",
+            message=(
+                "We're temporarily unable to complete your request. "
+                "Our team has been notified. Please try again shortly."
+            )
+        ), 500
 
     # =========================================
     # INITIALIZE EXTENSIONS

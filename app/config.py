@@ -1,5 +1,25 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 
+
+# =========================================
+# LOAD ENVIRONMENT VARIABLES
+# =========================================
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+ENV_FILE = PROJECT_ROOT / ".env"
+
+load_dotenv(
+    dotenv_path=ENV_FILE,
+    override=False
+)
+
+
+# =========================================
+# DATABASE CONFIGURATION
+# =========================================
 
 def get_database_url():
 
@@ -26,6 +46,10 @@ def get_database_url():
 
     return url
 
+
+# =========================================
+# APPLICATION CONFIGURATION
+# =========================================
 
 class Config:
 
